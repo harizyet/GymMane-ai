@@ -17,6 +17,7 @@ import '../l10n/l10n.dart';
 import '../models/exercise.dart';
 import '../models/gym_pass.dart';
 import '../models/live_session.dart';
+import '../models/set_target.dart';
 import '../models/circuit.dart';
 import '../models/day_clock.dart';
 import '../models/measure.dart';
