@@ -17,6 +17,7 @@ import '../l10n/l10n.dart';
 import '../models/exercise.dart';
 import '../models/gym_pass.dart';
 import '../models/live_session.dart';
+import '../models/set_target.dart';
 import '../models/circuit.dart';
 import '../models/day_clock.dart';
 import '../models/measure.dart';
@@ -1460,6 +1461,8 @@ class FitState extends FitCore
           kind: setKindFrom(p.kind),
           sec: p.sec ?? item.sec,
           km: p.km ?? item.km,
+          restSec: p.restSec,
+          gear: p.gear,
         ),
     ];
     final working = explicit.where((p) => p.kind != SetKind.warmup).length;
@@ -1512,6 +1515,8 @@ class FitState extends FitCore
                             if (p.weightKg != null) 'weight': _round3(p.weightKg!),
                             if (p.sec != null) 'time': p.sec,
                             if (p.km != null) 'distance': p.km,
+                            if (p.restSec != null) 'rest': p.restSec,
+                            if (p.gear != null) 'gear': p.gear,
                           },
                       ],
                     if (chainsToNext(r, slot)) 'superset': true,

@@ -1,13 +1,15 @@
 import 'dart:convert';
 
 class PlanSet {
-  const PlanSet({this.reps, this.repsMax, this.weightKg, this.kind = 0, this.sec, this.km});
+  const PlanSet({this.reps, this.repsMax, this.weightKg, this.kind = 0, this.sec, this.km, this.restSec, this.gear});
   final int? reps;
   final int? repsMax;
   final double? weightKg;
   final int kind;
   final int? sec;
   final double? km;
+  final int? restSec;
+  final String? gear;
 }
 
 class PlanItem {
@@ -301,6 +303,8 @@ List<PlanSet> _planSets(Object? raw, bool lb) {
       kind: _kind(_value(s, ['type', 'kind', 'tipo', 'settype'])),
       sec: _seconds(_value(s, _timeKeys)),
       km: _double(_value(s, _distanceKeys)),
+      restSec: _seconds(_value(s, _restKeys)),
+      gear: _string(_value(s, ['gear', 'band', 'bandlabel'])).isEmpty ? null : _string(_value(s, ['gear', 'band', 'bandlabel'])),
     ));
   }
   return out;

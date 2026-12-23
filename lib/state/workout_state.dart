@@ -295,7 +295,37 @@ mixin WorkoutState on FitCore, SettingsState, LibraryState, PlacesState, StatsSt
         sec: !warm && hold != null ? hold : p.sec ?? b.sec,
         km: p.km ?? b.km,
         goal: own ? b.goal : (warm || p.repsMax == null ? null : p.repsLabel),
+        target: _targetOf(p),
+        rest: p.restSec,
+        gear: p.gear,
       ));
+    }
+    return out;
+  }
+
+  SetTarget? _targetOf(PlannedSet p) {
+    final t = SetTarget(
+        reps: p.reps, repsMax: p.repsMax, weightKg: p.weightKg, sec: p.sec, km: p.km, kind: p.kind, restSec: p.restSec, gear: p.gear);
+    return t.isEmpty ? null : t;
+  }
+
+  /// Planned versus actual for every exercise that had planned targets. Empty for free workouts.
+  List<ExerciseRecord> _recordOf(WorkoutSession s) {
+    final out = <ExerciseRecord>[];
+    for (final e in s.exercises) {
+      if (!e.sets.any((st) => st.target != null)) continue;
+      var logged = 0;
+      final sets = <SetRecord>[];
+      for (var i = 0; i < e.sets.length; i++) {
+        final st = e.sets[i];
+        if (st.done) {
+          sets.add(SetRecord(i, st.target == null ? SetStatus.extra : SetStatus.done,
+            target: st.target, logged: logged++, gear: st.gear));
+        } else if (st.target != null) {
+          sets.add(SetRecord(i, SetStatus.skipped, target: st.target, gear: st.gear));
+        }
+      }
+      out.add(ExerciseRecord(e.id, sets, restSec: sessionRoutine?.rest[e.routineSlot]));
     }
     return out;
   }
@@ -2358,7 +2388,7 @@ mixin WorkoutState on FitCore, SettingsState, LibraryState, PlacesState, StatsSt
           logged.add(LoggedExercise(e.id, e.name, e.primary, doneSets, incline: lastIncline(e.id)));
         }
       }
-      final entry = LoggedSession(s.loggedAt ?? DateTime.now(), s.summaryDuration ?? 0, logged, routineId: s.routineId, name: s.name, deload: s.deload);
+      final entry = LoggedSession(s.loggedAt ?? DateTime.now(), s.summaryDuration ?? 0, logged, routineId: s.routineId, name: s.name, deload: s.deload, record: _recordOf(s));
       final rated = _checkInBefore;
       if (rated != null) {
         entry.sleep = rated.sleep;
@@ -3059,6 +3089,34 @@ mixin WorkoutState on FitCore, SettingsState, LibraryState, PlacesState, StatsSt
           ? null
           : (sleep: s.sleep, energy: s.energy, stars: s.stars, strain: s.strain);
 
+  SessionSet _resumedSet(LoggedSet x, SetTarget? target, [String? gear]) => SessionSet(x.sided ? x.left! : x.reps, x.weight, true,
+      kind: x.kind, rpe: x.rpe, sec: x.sec, km: x.km, note: x.note, repsR: x.right, target: target, rest: target?.restSec, gear: gear ?? target?.gear);
+
+  /// Rebuilds the exercises of a finished session. Planned targets and sets that were skipped come back too.
+  List<SessionExercise> _resumedExercises(LoggedSession ls) {
+    final records = [...ls.record];
+    return [
+      for (final e in ls.exercises)
+        SessionExercise(e.id, e.name, e.primary, () {
+          final at = records.indexWhere((r) => r.id == e.id);
+          if (at < 0) return [for (final x in e.sets) _resumedSet(x, null)];
+          final rec = records.removeAt(at);
+          final out = <SessionSet>[];
+          for (final r in rec.sets) {
+            final l = r.logged;
+            if (l != null && l < e.sets.length) {
+              out.add(_resumedSet(e.sets[l], r.target, r.gear));
+            } else if (r.status == SetStatus.skipped && r.target != null) {
+              final t = r.target!;
+              out.add(SessionSet(t.reps ?? 0, t.weightKg ?? 0, false,
+                  kind: t.kind, sec: t.sec, km: t.km, target: t, rest: t.restSec, gear: r.gear ?? t.gear));
+            }
+          }
+          return out.isEmpty ? [for (final x in e.sets) _resumedSet(x, null)] : out;
+        }()),
+    ];
+  }
+
   void resumeLoggedSession(LoggedSession ls) {
     if (session != null && !session!.complete) return;
     sessions.remove(ls);
@@ -3068,16 +3126,7 @@ mixin WorkoutState on FitCore, SettingsState, LibraryState, PlacesState, StatsSt
       ..manual = _dayKey(ls.date) != todayDate()
       ..routineId = ls.routineId
       ..name = ls.name
-      ..exercises = ls.exercises
-          .map((e) => SessionExercise(
-              e.id,
-              e.name,
-              e.primary,
-              e.sets
-                  .map((x) => SessionSet(x.sided ? x.left! : x.reps, x.weight, true,
-                      kind: x.kind, rpe: x.rpe, sec: x.sec, km: x.km, note: x.note, repsR: x.right))
-                  .toList()))
-          .toList();
+      ..exercises = _resumedExercises(ls);
     _restTimer?.cancel();
     _elapsedBefore = ls.durationSec;
     sessionPaused = false;
