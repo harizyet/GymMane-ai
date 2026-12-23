@@ -3,7 +3,7 @@ import 'workout.dart';
 /// The target of one planned set, frozen when the session starts.
 /// Unlike [SessionSet.reps] and [SessionSet.weight] it never changes while the user logs the real result.
 class SetTarget {
-  const SetTarget({this.reps, this.repsMax, this.weightKg, this.sec, this.km, this.kind = SetKind.normal});
+  const SetTarget({this.reps, this.repsMax, this.weightKg, this.sec, this.km, this.kind = SetKind.normal, this.restSec, this.gear});
   final int? reps;
   final int? repsMax;
   final double? weightKg;
@@ -11,7 +11,13 @@ class SetTarget {
   final double? km;
   final SetKind kind;
 
-  bool get isEmpty => reps == null && weightKg == null && sec == null && km == null;
+  /// Planned rest after this set, when the plan gave one for this set alone.
+  final int? restSec;
+
+  /// Planned equipment label, kept as written.
+  final String? gear;
+
+  bool get isEmpty => reps == null && weightKg == null && sec == null && km == null && gear == null && restSec == null;
 
   Map<String, dynamic> toJson() => {
         if (reps != null) 'r': reps,
@@ -20,6 +26,8 @@ class SetTarget {
         if (sec != null) 't': sec,
         if (km != null) 'km': km,
         if (kind != SetKind.normal) 'k': kind.index,
+        if (restSec != null) 'rs': restSec,
+        if (gear != null) 'ge': gear,
       };
 
   factory SetTarget.fromJson(Map<String, dynamic> j) => SetTarget(
@@ -29,6 +37,8 @@ class SetTarget {
         sec: (j['t'] as num?)?.toInt(),
         km: (j['km'] as num?)?.toDouble(),
         kind: setKindFrom(j['k']),
+        restSec: (j['rs'] as num?)?.toInt(),
+        gear: j['ge'] as String?,
       );
 }
 
@@ -36,7 +46,7 @@ enum SetStatus { done, skipped, extra }
 
 /// What happened to one set slot of a planned exercise.
 class SetRecord {
-  const SetRecord(this.index, this.status, {this.target, this.logged});
+  const SetRecord(this.index, this.status, {this.target, this.logged, this.gear});
 
   /// Position of the set in the session (0-based, warm-ups included).
   final int index;
@@ -48,11 +58,15 @@ class SetRecord {
   /// Position in [LoggedExercise.sets] for a done set.
   final int? logged;
 
+  /// Equipment label actually used, when it was recorded.
+  final String? gear;
+
   Map<String, dynamic> toJson() => {
         'i': index,
         's': status.name,
         if (target != null) 'tg': target!.toJson(),
         if (logged != null) 'l': logged,
+        if (gear != null) 'ge': gear,
       };
 
   factory SetRecord.fromJson(Map<String, dynamic> j) => SetRecord(
@@ -60,6 +74,7 @@ class SetRecord {
         SetStatus.values.firstWhere((s) => s.name == j['s'], orElse: () => SetStatus.done),
         target: j['tg'] is Map ? SetTarget.fromJson((j['tg'] as Map).cast<String, dynamic>()) : null,
         logged: (j['l'] as num?)?.toInt(),
+        gear: j['ge'] as String?,
       );
 }
 

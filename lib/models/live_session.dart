@@ -3,13 +3,16 @@ import 'workout.dart';
 
 class SessionSet {
   SessionSet(this.reps, this.weight, this.done,
-      {this.kind = SetKind.normal, this.rpe, this.sec, this.km, this.rest, this.note = '', this.repsR, this.goal, this.target});
+      {this.kind = SetKind.normal, this.rpe, this.sec, this.km, this.rest, this.note = '', this.repsR, this.goal, this.target, this.gear});
   int reps;
   int? repsR;
   String? goal;
 
   /// Frozen plan for this set; null for sets that were not planned.
   final SetTarget? target;
+
+  /// Equipment label actually used for this set. Starts as the planned one.
+  String? gear;
   String note;
   int? rest;
   double weight;
@@ -38,6 +41,7 @@ class SessionSet {
         if (repsR != null) 'rr': repsR,
         if (goal != null) 'g': goal,
         if (target != null) 'tg': target!.toJson(),
+        if (gear != null) 'ge': gear,
         'w': weight,
         'd': done,
         if (half && !done) 'h': true,
@@ -61,6 +65,7 @@ class SessionSet {
         repsR: (j['rr'] as num?)?.toInt(),
         goal: j['g'] as String?,
         target: j['tg'] is Map ? SetTarget.fromJson((j['tg'] as Map).cast<String, dynamic>()) : null,
+        gear: j['ge'] as String?,
       )..half = j['h'] as bool? ?? false;
 }
 

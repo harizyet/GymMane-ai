@@ -296,13 +296,16 @@ mixin WorkoutState on FitCore, SettingsState, LibraryState, PlacesState, StatsSt
         km: p.km ?? b.km,
         goal: own ? b.goal : (warm || p.repsMax == null ? null : p.repsLabel),
         target: _targetOf(p),
+        rest: p.restSec,
+        gear: p.gear,
       ));
     }
     return out;
   }
 
   SetTarget? _targetOf(PlannedSet p) {
-    final t = SetTarget(reps: p.reps, repsMax: p.repsMax, weightKg: p.weightKg, sec: p.sec, km: p.km, kind: p.kind);
+    final t = SetTarget(
+        reps: p.reps, repsMax: p.repsMax, weightKg: p.weightKg, sec: p.sec, km: p.km, kind: p.kind, restSec: p.restSec, gear: p.gear);
     return t.isEmpty ? null : t;
   }
 
@@ -316,9 +319,10 @@ mixin WorkoutState on FitCore, SettingsState, LibraryState, PlacesState, StatsSt
       for (var i = 0; i < e.sets.length; i++) {
         final st = e.sets[i];
         if (st.done) {
-          sets.add(SetRecord(i, st.target == null ? SetStatus.extra : SetStatus.done, target: st.target, logged: logged++));
+          sets.add(SetRecord(i, st.target == null ? SetStatus.extra : SetStatus.done,
+            target: st.target, logged: logged++, gear: st.gear));
         } else if (st.target != null) {
-          sets.add(SetRecord(i, SetStatus.skipped, target: st.target));
+          sets.add(SetRecord(i, SetStatus.skipped, target: st.target, gear: st.gear));
         }
       }
       out.add(ExerciseRecord(e.id, sets, restSec: sessionRoutine?.rest[e.routineSlot]));
@@ -3085,8 +3089,8 @@ mixin WorkoutState on FitCore, SettingsState, LibraryState, PlacesState, StatsSt
           ? null
           : (sleep: s.sleep, energy: s.energy, stars: s.stars, strain: s.strain);
 
-  SessionSet _resumedSet(LoggedSet x, SetTarget? target) => SessionSet(x.sided ? x.left! : x.reps, x.weight, true,
-      kind: x.kind, rpe: x.rpe, sec: x.sec, km: x.km, note: x.note, repsR: x.right, target: target);
+  SessionSet _resumedSet(LoggedSet x, SetTarget? target, [String? gear]) => SessionSet(x.sided ? x.left! : x.reps, x.weight, true,
+      kind: x.kind, rpe: x.rpe, sec: x.sec, km: x.km, note: x.note, repsR: x.right, target: target, rest: target?.restSec, gear: gear ?? target?.gear);
 
   /// Rebuilds the exercises of a finished session. Planned targets and sets that were skipped come back too.
   List<SessionExercise> _resumedExercises(LoggedSession ls) {
@@ -3101,10 +3105,11 @@ mixin WorkoutState on FitCore, SettingsState, LibraryState, PlacesState, StatsSt
           for (final r in rec.sets) {
             final l = r.logged;
             if (l != null && l < e.sets.length) {
-              out.add(_resumedSet(e.sets[l], r.target));
+              out.add(_resumedSet(e.sets[l], r.target, r.gear));
             } else if (r.status == SetStatus.skipped && r.target != null) {
               final t = r.target!;
-              out.add(SessionSet(t.reps ?? 0, t.weightKg ?? 0, false, kind: t.kind, sec: t.sec, km: t.km, target: t));
+              out.add(SessionSet(t.reps ?? 0, t.weightKg ?? 0, false,
+                  kind: t.kind, sec: t.sec, km: t.km, target: t, rest: t.restSec, gear: r.gear ?? t.gear));
             }
           }
           return out.isEmpty ? [for (final x in e.sets) _resumedSet(x, null)] : out;

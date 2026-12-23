@@ -222,7 +222,7 @@ class BodyweightEntry {
 }
 
 class PlannedSet {
-  const PlannedSet({this.reps, this.repsMax, this.weightKg, this.kind = SetKind.normal, this.sec, this.km});
+  const PlannedSet({this.reps, this.repsMax, this.weightKg, this.kind = SetKind.normal, this.sec, this.km, this.restSec, this.gear});
   final int? reps;
   final int? repsMax;
 
@@ -232,6 +232,12 @@ class PlannedSet {
   final int? sec;
   final double? km;
 
+  /// Rest after this set in seconds. Overrides the exercise's rest; 0 means no break. Null means use the exercise's.
+  final int? restSec;
+
+  /// Label of the equipment planned for this set, such as "blue medium band". Free text, never read as a load.
+  final String? gear;
+
   PlannedSet copyWith({
     int? reps,
     int? repsMax,
@@ -240,6 +246,10 @@ class PlannedSet {
     SetKind? kind,
     int? sec,
     double? km,
+    int? restSec,
+    bool clearRest = false,
+    String? gear,
+    bool clearGear = false,
     bool autoWeight = false,
   }) =>
       PlannedSet(
@@ -249,6 +259,8 @@ class PlannedSet {
         kind: kind ?? this.kind,
         sec: sec ?? this.sec,
         km: km ?? this.km,
+        restSec: clearRest ? null : (restSec ?? this.restSec),
+        gear: clearGear ? null : (gear ?? this.gear),
       );
 
   Map<String, dynamic> toJson() => {
@@ -258,6 +270,8 @@ class PlannedSet {
         if (kind != SetKind.normal) 'k': kind.index,
         if (sec != null) 't': sec,
         if (km != null) 'km': km,
+        if (restSec != null) 'rs': restSec,
+        if (gear != null) 'ge': gear,
       };
   factory PlannedSet.fromJson(Map<String, dynamic> j) => PlannedSet(
         reps: (j['r'] as num?)?.toInt(),
@@ -266,6 +280,8 @@ class PlannedSet {
         kind: setKindFrom(j['k']),
         sec: (j['t'] as num?)?.toInt(),
         km: (j['km'] as num?)?.toDouble(),
+        restSec: (j['rs'] as num?)?.toInt().clamp(0, 3600),
+        gear: j['ge'] as String?,
       );
 }
 
