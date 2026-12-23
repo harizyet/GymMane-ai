@@ -3,7 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../fork/fork_strings.dart';
 import '../l10n/l10n.dart';
+import '../services/file_share.dart';
+import '../services/local_store.dart';
 import '../services/server/server_link.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
@@ -96,6 +99,25 @@ class _ServerCardState extends State<ServerCard> {
     showNotchToast(context, t.webPhoneExportDone, icon: PhosphorIconsFill.fileZip, accent: context.gc.sage);
   }
 
+  List<Widget> _recovery(GymColors gc) {
+    final copies = Store.instance.recoveryCopies;
+    if (copies.isEmpty) return const [];
+    return [
+      const SizedBox(height: 16),
+      Text(ForkStrings.recoveryTitle, style: AppTheme.f(14, weight: FontWeight.w700, color: gc.text)),
+      const SizedBox(height: 3),
+      Text(ForkStrings.recoveryHow, style: AppTheme.f(12.5, weight: FontWeight.w500, color: gc.textSecondary, height: 1.45)),
+      for (final c in copies.reversed)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: LinkButton(
+            ForkStrings.recoveryDownload('${t.shortDate(c.at)} · ${t.clockTime(c.at)}'),
+            onTap: () => shareFile('gymmane-recovery-${c.at.millisecondsSinceEpoch}.json', utf8Bytes(c.text), mime: 'application/json'),
+          ),
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final gc = context.gc;
@@ -176,6 +198,7 @@ class _ServerCardState extends State<ServerCard> {
               ),
             ]),
           ],
+          ..._recovery(gc),
           const SizedBox(height: 6),
           Row(children: [
             Flexible(

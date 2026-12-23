@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
+import '../fork/fork_strings.dart';
 import '../l10n/l10n.dart';
 import '../screens/about_screen.dart';
 import '../screens/ai_plan_screen.dart';
@@ -131,7 +132,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver, Single
     SupplementReminder.instance.onOpen = _openSupplements;
     SupplementReminder.instance.listenTaken(fit.takeSupplementsOn);
     if (kIsWeb) {
-      ServerLink.instance.onRemote = _remoteChanged;
+      ServerLink.instance
+        ..onRemote = _remoteChanged
+        ..canApply = (() => !fit.isSessionActive)
+        ..onRescued = _rescued;
       ServerLink.instance.start();
     }
     HealthSteps.listen(_showStepsInfo);
@@ -176,12 +180,18 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver, Single
     }
   }
 
-  void _remoteChanged(String text, {required bool conflict, required bool fromPhone}) {
+  bool _remoteChanged(String text, {required bool conflict, required bool fromPhone}) {
     final data = Store.decodeState(text);
-    if (data.isEmpty || fit.isSessionActive) return;
+    if (data.isEmpty || fit.isSessionActive) return false;
     fit.applyBackup(data);
-    if (!mounted) return;
+    if (!mounted) return true;
     showNotchToast(context, fromPhone ? t.webSyncedPhone : t.webSynced, icon: PhosphorIconsFill.arrowsClockwise, accent: context.gc.sage);
+    return true;
+  }
+
+  void _rescued(int sessions) {
+    if (!mounted) return;
+    showNotchToast(context, ForkStrings.syncRescued(sessions), icon: PhosphorIconsFill.shieldCheck, accent: context.gc.sage);
   }
 
   void _resumeRecovery() {
