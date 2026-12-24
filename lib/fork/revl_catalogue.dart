@@ -834,6 +834,10 @@ const kGearOverride = <String, String>{
   'revl-burpee-bar-touch': 'Pull-up Bar',
   'revl-burpee-plate': 'Plate',
   'turf-oh-plate-lunge': 'Plate',
+  'skierg': 'SkiErg',
+  'rowing': 'RowErg',
+  'turf-bikeerg': 'BikeErg',
+  'assault-bike': 'Assault Bike',
 };
 
 Exercise _withGear(Exercise e) {

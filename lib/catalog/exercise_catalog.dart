@@ -8253,6 +8253,10 @@ const List<String> kEquipment = [
   'Plyo Box',
   'Pull-up Bar',
   'Plate',
+  'SkiErg',
+  'RowErg',
+  'BikeErg',
+  'Assault Bike',
   'Other',
 ];
 

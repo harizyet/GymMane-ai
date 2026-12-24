@@ -6,7 +6,7 @@ import 'package:gymmane/models/place.dart';
 
 void main() {
   test('sled, wall ball, slam ball and sandbag are equipment you can have', () {
-    expect(kEquipment, containsAll(['Sled', 'Wall Ball', 'Slam Ball', 'Sandbag', 'Plyo Box', 'Pull-up Bar', 'Plate']));
+    expect(kEquipment, containsAll(['Sled', 'Wall Ball', 'Slam Ball', 'Sandbag', 'Plyo Box', 'Pull-up Bar', 'Plate', 'SkiErg', 'RowErg', 'BikeErg', 'Assault Bike']));
     expect(kEquipment.last, 'Other', reason: 'Other stays last');
   });
 
@@ -24,6 +24,11 @@ void main() {
     expect(gear('revl-ttb'), 'Pull-up Bar');
     expect(gear('revl-burpee-pull-up'), 'Pull-up Bar');
     expect(gear('turf-oh-plate-lunge'), 'Plate');
+    expect(gear('skierg'), 'SkiErg');
+    expect(gear('rowing'), 'RowErg');
+    expect(gear('turf-bikeerg'), 'BikeErg');
+    expect(gear('assault-bike'), 'Assault Bike');
+    expect(gear('cycling'), 'Machine', reason: 'a stationary bike is still a machine');
     expect(gear('lBDjFxJ'), 'Bodyweight', reason: 'the library pull-up stays available without a bar');
     for (final id in kGearOverride.keys) {
       expect(kEquipment, contains(gear(id)), reason: id);
