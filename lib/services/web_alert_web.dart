@@ -6,17 +6,9 @@ web.HTMLAudioElement? _audio;
 var _unlocked = false;
 var _armed = false;
 
-web.HTMLAudioElement _element() {
-  var a = _audio;
-  if (a == null) {
-    final url = Uri.parse(web.document.baseURI).resolve('assets/assets/audio/rest_over.wav').toString();
-    a = web.HTMLAudioElement()
-      ..src = url
-      ..preload = 'auto';
-    _audio = a;
-  }
-  return a;
-}
+String _asset(String name) => Uri.parse(web.document.baseURI).resolve('assets/assets/audio/$name').toString();
+
+web.HTMLAudioElement _element() => _audio ??= web.HTMLAudioElement()..preload = 'auto';
 
 void prime() {
   if (_armed) return;
@@ -29,14 +21,16 @@ void prime() {
       web.document.removeEventListener(type, handler);
     }
     try {
+      // Unlock with the silent clip, never the real sound, so nothing audible happens on the first tap.
       final a = _element();
-      a.muted = true;
+      a.src = _asset('silence.wav');
+      a.volume = 0;
       a.play().toDart.then((_) {
         a.pause();
         a.currentTime = 0;
-        a.muted = false;
+        a.volume = 1;
       }, onError: (Object _) {
-        a.muted = false;
+        a.volume = 1;
         _unlocked = false;
       });
     } catch (_) {
@@ -57,7 +51,9 @@ void fire({required bool sound, required bool buzz}) {
   if (!sound) return;
   try {
     final a = _element();
-    a.muted = false;
+    a.pause();
+    a.src = _asset('rest_over.wav');
+    a.volume = 1;
     a.currentTime = 0;
     a.play().toDart.catchError((Object _) => null);
   } catch (_) {}
