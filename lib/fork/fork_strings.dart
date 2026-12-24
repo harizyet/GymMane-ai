@@ -46,8 +46,6 @@ class ForkStrings {
   static String get scanUnavailable => _es ? 'El lector de programas no está disponible ahora.' : 'The programme reader is not available right now.';
   static String get scanName => _es ? 'Nombre' : 'Name';
   static String get scanTerms => _es ? 'Abreviaturas por confirmar' : 'Abbreviations to confirm';
-  static String get scanLevelSetting => _es ? 'Nivel de clase' : 'Class level';
-  static String get scanLevelSettingHint => _es ? 'Nivel habitual al escanear un programa; cada ejercicio se puede cambiar.' : 'Your usual level when scanning a programme; each exercise can be changed.';
   static String get scanLevel => _es ? 'Nivel' : 'Level';
   static String scanLevelName(String l) => _es ? const {'white': 'Blanco', 'grey': 'Gris', 'black': 'Negro'}[l]! : const {'white': 'White', 'grey': 'Grey', 'black': 'Black'}[l]!;
   static String get scanLevelHint => _es ? 'Los números 40/30/20 son por nivel; toca un ejercicio para el nivel que hiciste.' : 'Numbers like 40/30/20 are per level. Tap a level on an exercise for the one you actually did.';

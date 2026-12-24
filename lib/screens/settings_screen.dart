@@ -16,7 +16,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../app/desktop.dart';
 import '../fork/fork_strings.dart';
 import '../fork/owngym.dart';
-import '../fork/scan_level.dart';
 import '../l10n/l10n.dart';
 import '../models/profile.dart';
 import '../services/route_import.dart';
@@ -1317,19 +1316,6 @@ class SettingsScreen extends StatelessWidget {
             ),
           ],
         ]),
-      ),
-      ValueListenableBuilder<String>(
-        valueListenable: (ScanLevel.instance..ensureLoaded()).value,
-        builder: (ctx, l, _) => _choiceRow(
-          ctx,
-          gc,
-          PhosphorIconsRegular.barbell,
-          ForkStrings.scanLevelSetting,
-          [for (final x in ScanLevel.all) (x, ForkStrings.scanLevelName(x), PhosphorIconsRegular.barbell)],
-          () => ScanLevel.instance.value.value,
-          ScanLevel.instance.set,
-          rowHint: ForkStrings.scanLevelSettingHint,
-        ),
       ),
     ];
   }

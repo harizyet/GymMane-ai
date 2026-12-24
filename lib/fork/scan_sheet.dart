@@ -272,7 +272,7 @@ class _ScanWorkoutSheetState extends State<ScanWorkoutSheet> {
         child: Text(text, style: TextStyle(color: fg, fontSize: 11, fontWeight: FontWeight.w600)),
       );
 
-  Widget _row(GymColors gc, ScanItem it) {
+  Widget _row(GymColors gc, ScanItem it, int sets) {
     final status = it.chosenId != null
         ? _chip(gc, ForkStrings.scanMatched, gc.bgRaised2, gc.textSecondary)
         : it.needsCheck
@@ -300,13 +300,33 @@ class _ScanWorkoutSheetState extends State<ScanWorkoutSheet> {
                         label: '${ForkStrings.scanLevelName(l)} ${it.levelAmount(l)}',
                         bg: (it.levelPick ?? it.level) == l ? gc.ember : gc.bgRaised2,
                         fg: (it.levelPick ?? it.level) == l ? gc.onEmber : gc.textSecondary,
-                        onTap: () => setState(() => it.levelPick = l),
+                        onTap: () => setState(() {
+                          it.levelPick = l;
+                          it.setLevels.clear();
+                        }),
                         hPad: 10,
                         vPad: 5,
                         fontSize: 12,
                       ),
                   ]),
                 ),
+              if (it.hasLevels && sets > 1)
+                Wrap(spacing: 6, runSpacing: 6, children: [
+                  for (var r = 0; r < sets; r++)
+                    Pill(
+                      label: '${r + 1} · ${ForkStrings.scanLevelName(it.levelOfSet(r))} ${it.amountAt(r)}',
+                      bg: gc.bgRaised2,
+                      fg: gc.textSecondary,
+                      // tap steps this set down a level (black, grey, white, back to black)
+                      onTap: () => setState(() {
+                        const next = {'black': 'grey', 'grey': 'white', 'white': 'black'};
+                        it.setLevels[r] = next[it.levelOfSet(r)]!;
+                      }),
+                      hPad: 10,
+                      vPad: 5,
+                      fontSize: 12,
+                    ),
+                ]),
               if (it.hasOptions)
                 Padding(
                   padding: const EdgeInsets.only(top: 4, bottom: 2),
@@ -358,6 +378,7 @@ class _ScanWorkoutSheetState extends State<ScanWorkoutSheet> {
                   p.level = l;
                   for (final sec in p.sections) {
                     for (final i in sec.items) {
+                      i.setLevels.clear();
                       i.levelPick = null; // changing the programme level restarts every line from it
                     }
                   }
@@ -398,7 +419,7 @@ class _ScanWorkoutSheetState extends State<ScanWorkoutSheet> {
         const SizedBox(height: 14),
         Text(s.heading, style: TextStyle(color: gc.text, fontWeight: FontWeight.w700, fontSize: 14.5)),
         for (final it in s.items)
-          if (!it.removed && !it.isText) _row(gc, it),
+          if (!it.removed && !it.isText) _row(gc, it, s.kind == 'rounds' ? (s.rounds ?? 1) : 1),
       ],
       if (p.notes.isNotEmpty) ...[
         const SizedBox(height: 10),

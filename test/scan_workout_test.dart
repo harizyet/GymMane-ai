@@ -89,6 +89,13 @@ void main() {
     bikeItem.levelPick = 'grey';
     expect(p.toPlan(name: 'x').items[4].loggingNote, contains('Prescribed: 30 cal (Grey; written 40/30/20)'));
     expect(p.toPlan(name: 'x').items[5].loggingNote, isNot(contains('Prescribed: 30')));
+    // per set: black for the first round, then too much, so grey and white after that
+    bikeItem.setLevels..[0] = 'black'..[1] = 'grey'..[2] = 'white';
+    final planSet = p.toPlan(name: 'x').items[4];
+    expect(planSet.sets, 3);
+    expect(planSet.loggingNote, contains('Prescribed by set: 1) Black 40 · 2) Grey 30 · 3) White 20 cal'));
+    final press2 = p.toPlan(name: 'x').items[5];
+    expect(press2.sets, 3);
     // two values are an option, not levels: the level does not change them, the pick does
     final x = programme('xmas');
     x.level = 'black';
