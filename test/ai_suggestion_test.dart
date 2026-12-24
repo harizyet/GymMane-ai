@@ -35,6 +35,12 @@ PlannerClient _fake({bool acceptFails = false}) => PlannerClient(send: (m, p, {b
         ]}]}});
     });
 
+Future<void> tap(WidgetTester tester, Finder f) async {
+  await tester.ensureVisible(f);
+  await tester.pumpAndSettle();
+  await tester.tap(f);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -79,10 +85,10 @@ void main() {
     });
     showAiSuggestionSheet(ctx, client: _fake());
     await tester.pumpAndSettle();
-    await tester.tap(find.text(ForkStrings.aiGenerate));
+    await tap(tester, find.text(ForkStrings.aiGenerate));
     await tester.pumpAndSettle();
     expect(find.text('• Push-up 2×10'), findsOneWidget);
-    await tester.tap(find.text(ForkStrings.aiStart));
+    await tap(tester, find.text(ForkStrings.aiStart));
     await tester.pumpAndSettle();
     final made = fit.routinesInGroup(ForkStrings.aiSuggestionGroup);
     expect(made.length, 1);
@@ -104,9 +110,9 @@ void main() {
     });
     showAiSuggestionSheet(ctx, client: _fake(acceptFails: true));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(ForkStrings.aiGenerate));
+    await tap(tester, find.text(ForkStrings.aiGenerate));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(ForkStrings.aiStart));
+    await tap(tester, find.text(ForkStrings.aiStart));
     await tester.pumpAndSettle();
     expect(fit.session, isNull);
     expect(fit.routines, isEmpty);
@@ -126,17 +132,40 @@ void main() {
     });
     showAiSuggestionSheet(ctx, client: _fake());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Big Gym'));
+    await tap(tester, find.text('Big Gym'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(ForkStrings.aiGenerate));
+    await tap(tester, find.text(ForkStrings.aiGenerate));
     await tester.pumpAndSettle();
     expect(sentInventory.map((e) => e['equipment']).toSet(), {'Barbell', 'Cable'});
-    await tester.tap(find.text(ForkStrings.aiBodyweightOnly));
+    await tap(tester, find.text(ForkStrings.aiBodyweightOnly));
     await tester.pumpAndSettle();
     expect(find.text(ForkStrings.aiStart), findsNothing, reason: 'changing place clears the old draft');
-    await tester.tap(find.text(ForkStrings.aiGenerate));
+    await tap(tester, find.text(ForkStrings.aiGenerate));
     await tester.pumpAndSettle();
     expect(sentInventory, isEmpty);
     expect(fit.activePlace?.id, 'h');
+  });
+
+  testWidgets('with no saved places you can still say what equipment you have', (tester) async {
+    expect(fit.places, isEmpty);
+    late BuildContext ctx;
+    await host(tester, (c) {
+      ctx = c;
+      return const SizedBox();
+    });
+    showAiSuggestionSheet(ctx, client: _fake());
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Kettlebell'));
+    await tap(tester, find.text('Band'));
+    await tester.pumpAndSettle();
+    await tap(tester, find.text(ForkStrings.aiGenerate));
+    await tester.pumpAndSettle();
+    expect(sentInventory.map((e) => e['equipment']).toSet(), {'Kettlebell', 'Band'});
+    await tap(tester, find.text(ForkStrings.aiFullGym));
+    await tester.pumpAndSettle();
+    await tap(tester, find.text(ForkStrings.aiGenerate));
+    await tester.pumpAndSettle();
+    expect(sentInventory.map((e) => e['equipment']).toSet(), containsAll(['Barbell', 'Cable', 'Machine']));
+    expect(sentInventory.any((e) => e['equipment'] == 'Bodyweight'), isFalse);
   });
 }

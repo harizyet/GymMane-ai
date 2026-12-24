@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
+import '../catalog/exercise_catalog.dart';
 import '../models/place.dart';
 import '../services/plan_share.dart';
 import '../state/fit_state.dart';
@@ -34,7 +35,21 @@ class _AiSuggestionSheetState extends State<AiSuggestionSheet> {
   bool _noAnchors = false;
   bool _noOverhead = false;
   bool _busy = false;
-  late GymPlace? _place = fit.activePlace; // chosen here; the app's active place is left alone
+  // Where you are, chosen here (the app's active place is left alone): a saved place sets the gear below,
+  // and the gear can be edited freely, so it works with no saved places at all.
+  late String? _placeId = fit.activePlace?.id;
+  late Set<String> _gear = {...?fit.activePlace?.equipment}..remove('Bodyweight');
+
+  List<String> get _allGear => [...kEquipment, ...fit.customGear].where((g) => g != 'Bodyweight').toList();
+
+  GymPlace? get _place =>
+      _gear.isEmpty ? null : GymPlace(id: _placeId ?? 'here', name: 'here', equipment: {'Bodyweight', ..._gear});
+
+  void _changed(void Function() f) => setState(() {
+        f();
+        _draft = null;
+        _error = null;
+      });
   PlannerDraft? _draft;
   String? _error;
 
@@ -124,16 +139,28 @@ class _AiSuggestionSheetState extends State<AiSuggestionSheet> {
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final p in fit.places)
-              toggle(p.name, _place?.id == p.id, () => setState(() {
-                    _place = p;
-                    _draft = null;
-                    _error = null;
+              toggle(p.name, _placeId == p.id, () => _changed(() {
+                    _placeId = p.id;
+                    _gear = {...p.equipment}..remove('Bodyweight');
                   })),
-            toggle(ForkStrings.aiBodyweightOnly, _place == null, () => setState(() {
-                  _place = null;
-                  _draft = null;
-                  _error = null;
+            toggle(ForkStrings.aiBodyweightOnly, _gear.isEmpty, () => _changed(() {
+                  _placeId = null;
+                  _gear = {};
                 })),
+            toggle(ForkStrings.aiFullGym, _gear.containsAll(_allGear), () => _changed(() {
+                  _placeId = null;
+                  _gear = {..._allGear};
+                })),
+          ]),
+          const SizedBox(height: 10),
+          Text(ForkStrings.aiEquipment, style: TextStyle(color: gc.textSecondary, fontSize: 13)),
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final g in _allGear)
+              toggle(g, _gear.contains(g), () => _changed(() {
+                    _placeId = null;
+                    _gear.contains(g) ? _gear.remove(g) : _gear.add(g);
+                  })),
           ]),
           const SizedBox(height: 14),
           Row(children: [

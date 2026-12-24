@@ -32,6 +32,8 @@ class ForkStrings {
   static String get aiSuggestionSaved => _es ? 'Se guarda en la carpeta «Sugerencias de IA» para repetirlo.' : 'Saved in the "AI suggestions" folder so you can repeat it.';
   static String get aiWhereAmI => _es ? 'Dónde estás' : 'Where are you?';
   static String get aiBodyweightOnly => _es ? 'Sin equipo' : 'No equipment';
+  static String get aiFullGym => _es ? 'Gimnasio completo' : 'Full gym';
+  static String get aiEquipment => _es ? 'Equipo disponible' : 'Equipment you have';
   static String get aiMinutes => _es ? 'Minutos por sesión' : 'Minutes per session';
   static String get aiSessions => _es ? 'Sesiones' : 'Sessions';
   static String get aiNoAnchors => _es ? 'Sin anclajes' : 'No anchors';
