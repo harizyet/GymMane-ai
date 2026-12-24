@@ -211,6 +211,12 @@ class _OwnGymDemoState extends State<OwnGymDemo> {
     return Stack(children: [
       frame,
       Positioned(left: 8, bottom: 8, child: _Controls(pb: _pb!)),
+      Positioned(
+        left: 10,
+        top: 8,
+        child: Text(ForkStrings.demoCredit,
+            style: TextStyle(color: gc.textTertiary, fontSize: 10, shadows: const [Shadow(blurRadius: 3)])),
+      ),
     ]);
   }
 }
