@@ -33,6 +33,7 @@ class PlanItem {
     this.secondary = const [],
     this.ladder = const [],
     this.loggingNote = '',
+    this.exactNameOnly = false,
     this.sec,
     this.km,
     this.cal,
@@ -56,6 +57,7 @@ class PlanItem {
   final String mode;
   final List<String> ladder;
   final String loggingNote;
+  final bool exactNameOnly;
   final int? sec;
   final double? km;
   final int? cal;
