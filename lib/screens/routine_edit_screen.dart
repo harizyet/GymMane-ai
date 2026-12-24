@@ -367,7 +367,7 @@ class _RoutineEditScreenState extends State<RoutineEditScreen> {
           ),
         );
     final picked = (fit.exMuscleFilter == null && fit.exZoneFilter == null ? 0 : 1) +
-        (fit.exEquipmentFilter == null ? 0 : 1) +
+        (fit.exEquipmentSet.isEmpty ? 0 : 1) +
         (fit.exDifficultyFilter == null ? 0 : 1);
     return SingleChildScrollView(
       key: const PageStorageKey('h-routine_edit_screen-370'),

@@ -206,7 +206,7 @@ mixin PlacesState on FitCore, LibraryState {
     return switch (kind) {
       'kind' => exKindFilter == value,
       'nogear' => exNoGearOnly,
-      'equip' => exEquipmentFilter == value,
+      'equip' => exEquipmentSet.contains(value),
       'level' => exDifficultyFilter == value,
       'mine' => exMineOnly,
       'routines' => exInRoutinesOnly,
@@ -259,7 +259,7 @@ mixin PlacesState on FitCore, LibraryState {
 
   void toggleNoGearFilter() {
     exNoGearOnly = !exNoGearOnly;
-    if (exNoGearOnly) exEquipmentFilter = null;
+    if (exNoGearOnly) exEquipmentSet.clear();
     notifyListeners();
   }
 
