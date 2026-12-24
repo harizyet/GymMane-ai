@@ -110,6 +110,20 @@ void main() {
     expect(x.toPlan(name: 'x').items.firstWhere((i) => i.name == 'Run').loggingNote, contains('chosen from 200/150'));
   });
 
+  test('female/male level rows follow the figure setting, and "10-8-6-4" schemes become one set per round', () {
+    final p = programme('engine');
+    final ski = p.sections[1].items.first;
+    expect(ski.amount, anyOf('25/20/15', '30/25/20'));
+    p.level = 'black';
+    expect(ski.levels!.length, 3);
+    final b = programme('blockbuster');
+    final plan = b.toPlan(name: 'Blockbuster');
+    final squat = plan.items.firstWhere((i) => i.name.contains('Squat') && i.plan.length == 4);
+    expect([for (final x in squat.plan) x.reps], [10, 8, 6, 4]);
+    expect(squat.loggingNote, contains('Prescribed: 10-8-6-4 reps'));
+    expect(squat.plan.every((x) => x.restSec == 0), isTrue);
+  });
+
   test('12 Days keeps the alternatives, the ladder flow and flags unclear amounts instead of guessing', () {
     final p = programme('xmas');
     final plan = p.toPlan(name: '12 Days');

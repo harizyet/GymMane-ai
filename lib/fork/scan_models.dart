@@ -1,4 +1,5 @@
 import '../services/plan_share.dart';
+import 'owngym.dart';
 
 /// A scanned class programme as the planner returns it, editable during review. The original text is never
 /// altered; edits live on these objects and become the routine the owner starts or logs.
@@ -12,6 +13,7 @@ class ScanItem {
     this.note = '',
     this.flags = const [],
     this.levels,
+    this.scheme,
     this.matchStatus = 'new',
     this.candidates = const [],
     this.alternatives = const [],
@@ -35,6 +37,9 @@ class ScanItem {
   /// Slash amounts. Three values (40/30/20) are the gym's white/grey/black levels, ordered by size (white is
   /// the easiest). Two values (200/150 m) are not levels: they are an option the owner picks per line.
   final List<int>? levels;
+
+  /// Reps for each round of a movement under a scheme line such as "10-8-6-4".
+  final List<int>? scheme;
   String level = 'white';
   final Map<int, String> setLevels = {}; // set (round) index -> the level actually done on that set
   String? levelPick; // the level actually done on this line, when it differs from the programme's
@@ -59,17 +64,27 @@ class ScanItem {
   bool get needsCheck => !removed && !isText && chosenId == null && matchStatus == 'maybe';
   bool get isNew => !isText && chosenId == null && matchStatus != 'maybe';
 
+  /// "F = 25/20/15 M = 30/25/20" gives the owner's own row (the demo figure setting says which); otherwise the
+  /// levels as written.
+  static List<int>? _levelsOf(Map<String, dynamic> j) {
+    final by = j['levels_by_sex'];
+    final key = OwnGym.instance.figure.value == 'male' ? 'M' : 'F';
+    final raw = (by is Map && by[key] is List) ? by[key] as List : j['levels'] as List?;
+    return raw == null ? null : [for (final n in raw) (n as num).toInt()];
+  }
+
   factory ScanItem.fromJson(Map<String, dynamic> j) {
     final m = (j['match'] as Map?) ?? const {};
     return ScanItem(
       raw: j['raw'] as String? ?? '',
       name: j['name'] as String? ?? '',
       nameRaw: j['name_raw'] as String? ?? (j['name'] as String? ?? ''),
-      amount: j['amount'] as String?,
+      amount: (j['levels_by_sex'] is Map && _levelsOf(j) != null) ? _levelsOf(j)!.join('/') : j['amount'] as String?,
       unit: j['unit'] as String? ?? 'other',
       note: j['note'] as String? ?? '',
       flags: [for (final f in (j['flags'] as List? ?? const [])) '$f'],
-      levels: j['levels'] == null ? null : [for (final n in j['levels'] as List) (n as num).toInt()],
+      levels: _levelsOf(j),
+      scheme: j['scheme'] == null ? null : [for (final n in j['scheme'] as List) (n as num).toInt()],
       matchStatus: m['status'] as String? ?? 'new',
       candidates: [
         for (final c in (m['candidates'] as List? ?? const []))
@@ -107,7 +122,7 @@ class ScanItem {
   String optionLabel(int i) => _format('${levels![i]}');
 
   /// The prescription at the chosen level, e.g. "30 cal".
-  String get prescription => chosenAmount == null ? '' : _format(chosenAmount!);
+  String get prescription => scheme != null ? '${scheme!.join('-')} reps' : (chosenAmount == null ? '' : _format(chosenAmount!));
 
   String _format(String a) {
     return switch (unit) {
@@ -262,7 +277,11 @@ class ScanProgramme {
     }
 
     final sets = <PlanSet>[];
-    if (n == null || n == 'max') {
+    if (it.scheme != null) {
+      for (final v in it.scheme!) {
+        sets.add(one(v));
+      }
+    } else if (n == null || n == 'max') {
       sets.add(one(null));
     } else {
       for (var r = 0; r < (s.kind == 'rounds' ? rounds : 1); r++) {
