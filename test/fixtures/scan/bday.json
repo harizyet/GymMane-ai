@@ -1,0 +1,255 @@
+{
+ "id": "baa23290c2664958a7091541aca53b30",
+ "transcript": "IIP 45 NN\nREVL TAMP\nBIRTHDAY WORKOUT\nWARM UP\n04:00 CAP\n:45 - 1:00 Erg Effort\n10 x Burpee\n10 x Wall Ball\n10:10 x World's Greatest Stretch\nTEAMS OF 5 - 45:00 CAP\nTotal Cals On Echo / Bike Erg (2 pax)\nThe other team members: (1:2):\nAMRAP:\n80 x BB Hang Power Clean\n(*5 rep efforts)\n100 x Burpee Over Barbell\n60 x DBall GTOS (AHAP)\n(*5 rep efforts)\n120 x Partnered Wall Balls (2:1)\nGoal: Total Cals on Echo/Bike",
+ "programme": {
+  "title": "REVL TAMP \u00b7 BIRTHDAY WORKOUT",
+  "sections": [
+   {
+    "label": "Warm up",
+    "kind": "warmup",
+    "cap_min": 4.0,
+    "rounds": null,
+    "note": "",
+    "items": [
+     {
+      "raw": ":45 - 1:00 Erg Effort",
+      "amount": ":45 - 1:00",
+      "unit": "sec",
+      "name": "Erg Effort",
+      "flags": [],
+      "note": "",
+      "name_raw": "Erg Effort",
+      "match": {
+       "status": "new",
+       "candidates": []
+      }
+     },
+     {
+      "raw": "10 x Burpee",
+      "amount": "10",
+      "unit": "reps",
+      "name": "Burpee",
+      "flags": [],
+      "note": "",
+      "name_raw": "Burpee",
+      "match": {
+       "status": "exact",
+       "candidates": [
+        {
+         "id": "burpee",
+         "name": "Burpee",
+         "score": 1.0
+        },
+        {
+         "id": "half-burpee",
+         "name": "Half Burpee",
+         "score": 0.5
+        }
+       ]
+      }
+     },
+     {
+      "raw": "10 x Wall Ball",
+      "amount": "10",
+      "unit": "reps",
+      "name": "Wall Ball",
+      "flags": [],
+      "note": "",
+      "name_raw": "Wall Ball",
+      "match": {
+       "status": "new",
+       "candidates": []
+      }
+     },
+     {
+      "raw": "10:10 x World's Greatest Stretch",
+      "amount": "10:10",
+      "unit": "reps",
+      "name": "World's Greatest Stretch",
+      "flags": [
+       "ambiguous_amount"
+      ],
+      "note": "",
+      "name_raw": "World's Greatest Stretch",
+      "match": {
+       "status": "exact",
+       "candidates": [
+        {
+         "id": "worlds-greatest-stretch",
+         "name": "World's Greatest Stretch",
+         "score": 1.0
+        },
+        {
+         "id": "butterfly-stretch",
+         "name": "Butterfly Stretch",
+         "score": 0.2
+        },
+        {
+         "id": "og-cobra-stretch",
+         "name": "Cobra Stretch",
+         "score": 0.2
+        }
+       ]
+      }
+     }
+    ],
+    "flow": []
+   },
+   {
+    "label": "Team",
+    "kind": "team",
+    "cap_min": 45.0,
+    "rounds": null,
+    "note": "",
+    "items": [
+     {
+      "raw": "Total Cals On Echo / Bike Erg (2 pax)",
+      "amount": "max",
+      "unit": "cal",
+      "name": "Echo / Bike Erg",
+      "flags": [
+       "max_effort"
+      ],
+      "note": "2 pax",
+      "name_raw": "Echo / Bike Erg",
+      "match": {
+       "status": "exact",
+       "candidates": [
+        {
+         "id": "assault-bike",
+         "name": "Air Bike",
+         "score": 1.0
+        },
+        {
+         "id": "og-shadow-boxing",
+         "name": "Shadow Boxing",
+         "score": 0.33
+        },
+        {
+         "id": "cycling",
+         "name": "Stationary Bike",
+         "score": 0.33
+        }
+       ]
+      }
+     },
+     {
+      "raw": "The other team members: (1:2):",
+      "amount": null,
+      "unit": "other",
+      "name": "The other team members: (1:2):",
+      "name_raw": "The other team members: (1:2):",
+      "note": "",
+      "flags": [
+       "text"
+      ]
+     }
+    ],
+    "flow": [],
+    "team_size": 5
+   },
+   {
+    "label": "AMRAP",
+    "kind": "amrap",
+    "cap_min": null,
+    "rounds": null,
+    "note": "",
+    "items": [
+     {
+      "raw": "80 x BB Hang Power Clean",
+      "amount": "80",
+      "unit": "reps",
+      "name": "Barbell Hang Power Clean",
+      "flags": [],
+      "note": "5 rep efforts",
+      "name_raw": "BB Hang Power Clean",
+      "match": {
+       "status": "likely",
+       "candidates": [
+        {
+         "id": "og-power-clean",
+         "name": "Barbell Power Clean",
+         "score": 0.75
+        },
+        {
+         "id": "active-hang",
+         "name": "Active Hang",
+         "score": 0.2
+        },
+        {
+         "id": "arch-hang",
+         "name": "Arch Hang",
+         "score": 0.2
+        }
+       ]
+      }
+     },
+     {
+      "raw": "100 x Burpee Over Barbell",
+      "amount": "100",
+      "unit": "reps",
+      "name": "Burpee Over Barbell",
+      "flags": [],
+      "note": "",
+      "name_raw": "Burpee Over Barbell",
+      "match": {
+       "status": "new",
+       "candidates": []
+      }
+     },
+     {
+      "raw": "60 x DBall GTOS (AHAP)",
+      "amount": "60",
+      "unit": "reps",
+      "name": "Dead Ball Ground to Overhead",
+      "flags": [],
+      "note": "AHAP; 5 rep efforts",
+      "name_raw": "DBall GTOS",
+      "expanded": [
+       {
+        "abbr": "DBall",
+        "meaning": "Dead Ball"
+       },
+       {
+        "abbr": "GTOS",
+        "meaning": "Ground to Overhead"
+       }
+      ],
+      "match": {
+       "status": "new",
+       "candidates": []
+      }
+     },
+     {
+      "raw": "120 x Partnered Wall Balls (2:1)",
+      "amount": "120",
+      "unit": "reps",
+      "name": "Partnered Wall Balls",
+      "flags": [],
+      "note": "2:1",
+      "name_raw": "Partnered Wall Balls",
+      "match": {
+       "status": "new",
+       "candidates": []
+      }
+     }
+    ],
+    "flow": []
+   }
+  ],
+  "notes": [
+   "Goal: Total Cals on Echo/Bike"
+  ],
+  "unparsed": [],
+  "unconfirmed_terms": [
+   {
+    "abbr": "DBall",
+    "meaning": "Dead Ball"
+   },
+   {
+    "abbr": "GTOS",
+    "meaning": "Ground to Overhead"
+   }
+  ]
+ }
+}

@@ -1,0 +1,256 @@
+import '../services/plan_share.dart';
+
+/// A scanned class programme as the planner returns it, editable during review. The original text is never
+/// altered; edits live on these objects and become the routine the owner starts or logs.
+class ScanItem {
+  ScanItem({
+    required this.raw,
+    required this.name,
+    required this.nameRaw,
+    this.amount,
+    this.unit = 'other',
+    this.note = '',
+    this.flags = const [],
+    this.byRound,
+    this.matchStatus = 'new',
+    this.candidates = const [],
+    this.alternatives = const [],
+    this.parts = const [],
+    this.mult,
+    this.hasUnconfirmed = false,
+  }) {
+    // A new exercise keeps the gym's own wording until its abbreviations are confirmed.
+    if (matchStatus == 'new' && hasUnconfirmed && nameRaw.isNotEmpty) name = nameRaw;
+    final top = candidates.isEmpty ? null : candidates.first;
+    if (matchStatus == 'exact' || matchStatus == 'likely') chosenId = top?.id;
+  }
+
+  final String raw;
+  String name;
+  final String nameRaw;
+  String? amount;
+  String unit;
+  String note;
+  final List<String> flags;
+  final List<int>? byRound;
+  final String matchStatus; // exact, likely, maybe, new
+  final List<({String id, String name, double score})> candidates;
+  final List<ScanItem> alternatives;
+  final List<ScanItem> parts;
+  final String? mult;
+  final bool hasUnconfirmed;
+  String? chosenId; // a catalogue exercise the owner (or an exact match) settled on
+  bool removed = false;
+
+  bool get isText => flags.contains('text');
+  bool get ambiguous => flags.contains('ambiguous_amount');
+  bool get needsCheck => !removed && !isText && chosenId == null && matchStatus == 'maybe';
+  bool get isNew => !isText && chosenId == null && matchStatus != 'maybe';
+
+  factory ScanItem.fromJson(Map<String, dynamic> j) {
+    final m = (j['match'] as Map?) ?? const {};
+    return ScanItem(
+      raw: j['raw'] as String? ?? '',
+      name: j['name'] as String? ?? '',
+      nameRaw: j['name_raw'] as String? ?? (j['name'] as String? ?? ''),
+      amount: j['amount'] as String?,
+      unit: j['unit'] as String? ?? 'other',
+      note: j['note'] as String? ?? '',
+      flags: [for (final f in (j['flags'] as List? ?? const [])) '$f'],
+      byRound: j['by_round'] == null ? null : [for (final n in j['by_round'] as List) (n as num).toInt()],
+      matchStatus: m['status'] as String? ?? 'new',
+      candidates: [
+        for (final c in (m['candidates'] as List? ?? const []))
+          (id: c['id'] as String, name: c['name'] as String, score: (c['score'] as num).toDouble()),
+      ],
+      alternatives: [for (final a in (j['alternatives'] as List? ?? const [])) ScanItem.fromJson(a as Map<String, dynamic>)],
+      parts: [for (final a in (j['parts'] as List? ?? const [])) ScanItem.fromJson(a as Map<String, dynamic>)],
+      mult: j['mult'] as String?,
+      hasUnconfirmed: (j['expanded'] as List? ?? const []).isNotEmpty,
+    );
+  }
+
+  /// The prescription as written, e.g. "40/30/20 cal".
+  String get prescription {
+    final a = amount;
+    if (a == null) return '';
+    return switch (unit) {
+      'cal' => a == 'max' ? 'max calories' : '$a cal',
+      'm' || 'km' => '$a $unit',
+      'sec' => a.startsWith(':') ? '${a.substring(1)} s' : a,
+      'min' => '$a min',
+      'reps' => '$a${mult == null || mult == '1' ? '' : ' (×$mult)'} reps',
+      _ => a,
+    };
+  }
+}
+
+class ScanSection {
+  ScanSection({
+    required this.label,
+    required this.kind,
+    required this.items,
+    this.capMin,
+    this.rounds,
+    this.note = '',
+    this.flow = const [],
+    this.teamSize,
+  });
+
+  final String label;
+  final String kind;
+  final double? capMin;
+  final int? rounds;
+  final String note;
+  final List<List<int>> flow;
+  final int? teamSize;
+  final List<ScanItem> items;
+
+  factory ScanSection.fromJson(Map<String, dynamic> j) => ScanSection(
+        label: j['label'] as String? ?? '',
+        kind: j['kind'] as String? ?? 'other',
+        capMin: (j['cap_min'] as num?)?.toDouble(),
+        rounds: (j['rounds'] as num?)?.toInt(),
+        note: j['note'] as String? ?? '',
+        teamSize: (j['team_size'] as num?)?.toInt(),
+        flow: [
+          for (final r in (j['flow'] as List? ?? const [])) [for (final n in r as List) (n as num).toInt()],
+        ],
+        items: [for (final i in (j['items'] as List? ?? const [])) ScanItem.fromJson(i as Map<String, dynamic>)],
+      );
+
+  /// "A · 3 rounds · cap 9 min · In pairs 1:1"
+  String get heading {
+    String m(double v) => v == v.roundToDouble() ? '${v.toInt()}' : '$v';
+    final bits = [
+      label,
+      if (kind == 'amrap') 'AMRAP',
+      if (kind == 'emom') 'EMOM',
+      if (kind == 'ladder') 'ladder',
+      if (rounds != null) '$rounds rounds',
+      if (teamSize != null) 'teams of $teamSize',
+      if (capMin != null) 'cap ${m(capMin!)} min',
+      if (flow.isNotEmpty) 'ladder flow ${flow.length} rounds',
+      if (note.isNotEmpty) note,
+    ];
+    return bits.join(' · ');
+  }
+}
+
+class ScanProgramme {
+  ScanProgramme({required this.title, required this.sections, this.notes = const [], this.unparsed = const [], this.terms = const []});
+
+  String title;
+  final List<ScanSection> sections;
+  final List<String> notes;
+  final List<String> unparsed;
+  final List<({String abbr, String meaning})> terms; // expansions still waiting for the owner's confirmation
+
+  factory ScanProgramme.fromJson(Map<String, dynamic> j) => ScanProgramme(
+        title: j['title'] as String? ?? '',
+        sections: [for (final s in (j['sections'] as List? ?? const [])) ScanSection.fromJson(s as Map<String, dynamic>)],
+        notes: [for (final n in (j['notes'] as List? ?? const [])) '$n'],
+        unparsed: [for (final n in (j['unparsed'] as List? ?? const [])) '$n'],
+        terms: [
+          for (final t in (j['unconfirmed_terms'] as List? ?? const [])) (abbr: t['abbr'] as String, meaning: t['meaning'] as String),
+        ],
+      );
+
+  int get itemCount => sections.fold(0, (n, s) => n + s.items.where((i) => !i.removed && !i.isText).length);
+  int get toCheck => sections.fold(0, (n, s) => n + s.items.where((i) => i.needsCheck).length);
+
+  /// One routine holding the whole programme in order, exactly as written. Class workouts are run by the
+  /// coach, so every set has rest 0 (no rest timers). The prescription of each line stays in its note, so
+  /// the original programme is intact whatever the owner later substitutes or scales.
+  PlanRoutine toPlan({required String name, String group = ''}) {
+    final out = <PlanItem>[];
+    var firstNote = notes.isEmpty ? '' : notes.join('\n');
+    for (final s in sections) {
+      var first = true;
+      for (final it in s.items) {
+        if (it.removed || it.isText) continue;
+        final lines = <String>[
+          if (first) s.heading,
+          if (s.kind == 'ladder' || s.flow.isNotEmpty) 'Ladder: ${s.flow.map((r) => r.join('-')).join(' | ')}',
+          if (it.prescription.isNotEmpty) 'Prescribed: ${it.prescription}${it.byRound == null ? '' : ' by round'}',
+          if (it.ambiguous) 'Check amount: ${it.amount} (each side?)',
+          if (it.note.isNotEmpty) it.note,
+          if (it.alternatives.isNotEmpty) 'Or: ${it.alternatives.map((a) => a.raw).join(' / ')}',
+          if (firstNote.isNotEmpty && out.isEmpty) 'Programme notes: $firstNote',
+        ];
+        first = false;
+        out.add(_planItem(it, s, lines.join('\n')));
+      }
+    }
+    return PlanRoutine(name, out, group: group);
+  }
+
+  PlanItem _planItem(ScanItem it, ScanSection s, String note) {
+    final rounds = s.rounds ?? 1;
+    final n = it.amount;
+    final isCal = it.unit == 'cal';
+    final isDist = it.unit == 'm' || it.unit == 'km';
+    final isTime = it.unit == 'sec' || it.unit == 'min';
+    int? first(String? a) => a == null ? null : int.tryParse(RegExp(r'\d+').firstMatch(a)?.group(0) ?? '');
+    PlanSet one(int? v) {
+      if (isDist) return PlanSet(km: v == null ? null : (it.unit == 'km' ? v.toDouble() : v / 1000), restSec: 0);
+      if (isTime) {
+        final secs = _seconds(n);
+        return PlanSet(sec: secs, restSec: 0);
+      }
+      if (isCal) return const PlanSet(restSec: 0);
+      return PlanSet(reps: v, restSec: 0);
+    }
+
+    final sets = <PlanSet>[];
+    if (it.byRound != null) {
+      for (final v in it.byRound!) {
+        sets.add(one(v));
+      }
+    } else if (n == null || n == 'max') {
+      sets.add(one(null));
+    } else {
+      for (var r = 0; r < (s.kind == 'rounds' ? rounds : 1); r++) {
+        sets.add(one(first(n)));
+      }
+    }
+    final cardio = isCal || isDist;
+    final lower = it.name.toLowerCase();
+    final muscle = cardio || RegExp(r'squat|lunge|jump|run|burpee|box|bike|erg|ski|row|wall ball|thruster').hasMatch(lower)
+        ? 'quads'
+        : RegExp(r'press|clean|snatch|overhead|push').hasMatch(lower)
+            ? 'shoulders'
+            : RegExp(r'pull|row|deadlift|swing').hasMatch(lower)
+                ? 'back'
+                : RegExp(r'hollow|v-up|sit|crunch|plank|toes|knees|bar').hasMatch(lower)
+                    ? 'abdomen'
+                    : 'quads';
+    return PlanItem(
+      it.name,
+      sets.length,
+      id: it.chosenId,
+      plan: sets,
+      loggingNote: note,
+      muscle: muscle,
+      equipment: _equipment(lower),
+      mode: cardio ? 'cardio' : (isTime ? 'time' : ''),
+      ladder: [for (final a in it.alternatives) a.name],
+    );
+  }
+
+  static int? _seconds(String? a) {
+    if (a == null) return null;
+    final m = RegExp(r'^:?(\d+)(?::(\d\d))?').firstMatch(a.trim());
+    if (m == null) return null;
+    if (a.trim().startsWith(':')) return int.parse(m.group(1)!);
+    return m.group(2) == null ? int.parse(m.group(1)!) * 60 : int.parse(m.group(1)!) * 60 + int.parse(m.group(2)!);
+  }
+
+  static String _equipment(String n) {
+    if (RegExp(r'dumbbell|\bdb\b').hasMatch(n)) return 'Dumbbell';
+    if (RegExp(r'kettlebell|\bkb\b').hasMatch(n)) return 'Kettlebell';
+    if (n.contains('barbell')) return 'Barbell';
+    if (RegExp(r'erg|bike|run|row').hasMatch(n)) return 'Machine';
+    return 'Bodyweight';
+  }
+}

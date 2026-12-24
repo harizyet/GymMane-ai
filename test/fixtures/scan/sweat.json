@@ -1,0 +1,417 @@
+{
+ "id": "66fb089db3d949108f31fc46cbc2e844",
+ "transcript": "04 09 00 41\nSWEAT SPRINT\nWARM UP\n4:00 Cap\n:45 Ski/Row Erg @RPE 7-8\n8.8 x Weighted Hip Opener\n:45 Bike/Echo @RPE 7-8\n8 x DBallTNG GTS (Light)\nIn Pairs 1:1 - 4 x 9:00 Blocks\nA. 3 Rounds\n40/30/20 Cal Bike Erg\n24 x DB Push Press\nB. 3 Rounds\n40/30/20 Cal Ski Erg\n16 x DBallTNG GTS\nC. 3 Rounds\n32/24/16 Cal Echo Bike\n24 x Box Jump Over\nD. 3 Rounds\n40/30/20 Cal Row Erg\n16 x Burpee to Plate\nErg Pacing: 1800/1350/900",
+ "programme": {
+  "title": "SWEAT SPRINT",
+  "sections": [
+   {
+    "label": "Warm up",
+    "kind": "warmup",
+    "cap_min": 4.0,
+    "rounds": null,
+    "note": "",
+    "items": [
+     {
+      "raw": ":45 Ski/Row Erg @RPE 7-8",
+      "amount": ":45",
+      "unit": "sec",
+      "name": "Ski/Row Erg",
+      "flags": [],
+      "note": "@RPE 7-8",
+      "name_raw": "Ski/Row Erg",
+      "match": {
+       "status": "maybe",
+       "candidates": [
+        {
+         "id": "rowing",
+         "name": "Rowing Machine",
+         "score": 0.5
+        },
+        {
+         "id": "skierg",
+         "name": "Ski Erg",
+         "score": 0.5
+        },
+        {
+         "id": "banded-row",
+         "name": "Banded Row",
+         "score": 0.4
+        }
+       ]
+      }
+     },
+     {
+      "raw": "8.8 x Weighted Hip Opener",
+      "amount": "8.8",
+      "unit": "reps",
+      "name": "Weighted Hip Opener",
+      "flags": [
+       "ambiguous_amount"
+      ],
+      "note": "",
+      "name_raw": "Weighted Hip Opener",
+      "match": {
+       "status": "new",
+       "candidates": []
+      }
+     },
+     {
+      "raw": ":45 Bike/Echo @RPE 7-8",
+      "amount": ":45",
+      "unit": "sec",
+      "name": "Bike/Echo",
+      "flags": [],
+      "note": "@RPE 7-8",
+      "name_raw": "Bike/Echo",
+      "match": {
+       "status": "exact",
+       "candidates": [
+        {
+         "id": "assault-bike",
+         "name": "Air Bike",
+         "score": 1.0
+        },
+        {
+         "id": "og-shadow-boxing",
+         "name": "Shadow Boxing",
+         "score": 0.33
+        },
+        {
+         "id": "cycling",
+         "name": "Stationary Bike",
+         "score": 0.33
+        }
+       ]
+      }
+     },
+     {
+      "raw": "8 x DBallTNG GTS (Light)",
+      "amount": "8",
+      "unit": "reps",
+      "name": "Dead Ball Touch and Go Ground to Shoulder",
+      "flags": [],
+      "note": "Light",
+      "name_raw": "DBallTNG GTS",
+      "expanded": [
+       {
+        "abbr": "DBall",
+        "meaning": "Dead Ball"
+       },
+       {
+        "abbr": "TNG",
+        "meaning": "Touch and Go"
+       },
+       {
+        "abbr": "GTS",
+        "meaning": "Ground to Shoulder"
+       }
+      ],
+      "match": {
+       "status": "new",
+       "candidates": []
+      }
+     }
+    ],
+    "flow": []
+   },
+   {
+    "label": "A",
+    "kind": "rounds",
+    "cap_min": null,
+    "rounds": 3,
+    "note": "In Pairs 1:1 - 4 x 9:00 Blocks",
+    "items": [
+     {
+      "raw": "40/30/20 Cal Bike Erg",
+      "amount": "40/30/20",
+      "unit": "cal",
+      "name": "Bike Erg",
+      "flags": [],
+      "note": "",
+      "name_raw": "Bike Erg",
+      "by_round": [
+       40,
+       30,
+       20
+      ],
+      "match": {
+       "status": "exact",
+       "candidates": [
+        {
+         "id": "assault-bike",
+         "name": "Air Bike",
+         "score": 1.0
+        },
+        {
+         "id": "og-shadow-boxing",
+         "name": "Shadow Boxing",
+         "score": 0.33
+        },
+        {
+         "id": "cycling",
+         "name": "Stationary Bike",
+         "score": 0.33
+        }
+       ]
+      }
+     },
+     {
+      "raw": "24 x DB Push Press",
+      "amount": "24",
+      "unit": "reps",
+      "name": "Dumbbell Push Press",
+      "flags": [],
+      "note": "",
+      "name_raw": "DB Push Press",
+      "match": {
+       "status": "maybe",
+       "candidates": [
+        {
+         "id": "SGY8Zui",
+         "name": "Barbell Push Press",
+         "score": 0.5
+        },
+        {
+         "id": "Xy4jlWA",
+         "name": "Dumbbell Arnold Press",
+         "score": 0.5
+        },
+        {
+         "id": "SpYC0Kp",
+         "name": "Dumbbell Bench Press",
+         "score": 0.5
+        }
+       ]
+      }
+     }
+    ],
+    "flow": []
+   },
+   {
+    "label": "B",
+    "kind": "rounds",
+    "cap_min": null,
+    "rounds": 3,
+    "note": "In Pairs 1:1 - 4 x 9:00 Blocks",
+    "items": [
+     {
+      "raw": "40/30/20 Cal Ski Erg",
+      "amount": "40/30/20",
+      "unit": "cal",
+      "name": "Ski Erg",
+      "flags": [],
+      "note": "",
+      "name_raw": "Ski Erg",
+      "by_round": [
+       40,
+       30,
+       20
+      ],
+      "match": {
+       "status": "exact",
+       "candidates": [
+        {
+         "id": "skierg",
+         "name": "Ski Erg",
+         "score": 1.0
+        }
+       ]
+      }
+     },
+     {
+      "raw": "16 x DBallTNG GTS",
+      "amount": "16",
+      "unit": "reps",
+      "name": "Dead Ball Touch and Go Ground to Shoulder",
+      "flags": [],
+      "note": "",
+      "name_raw": "DBallTNG GTS",
+      "expanded": [
+       {
+        "abbr": "DBall",
+        "meaning": "Dead Ball"
+       },
+       {
+        "abbr": "TNG",
+        "meaning": "Touch and Go"
+       },
+       {
+        "abbr": "GTS",
+        "meaning": "Ground to Shoulder"
+       }
+      ],
+      "match": {
+       "status": "new",
+       "candidates": []
+      }
+     }
+    ],
+    "flow": []
+   },
+   {
+    "label": "C",
+    "kind": "rounds",
+    "cap_min": null,
+    "rounds": 3,
+    "note": "In Pairs 1:1 - 4 x 9:00 Blocks",
+    "items": [
+     {
+      "raw": "32/24/16 Cal Echo Bike",
+      "amount": "32/24/16",
+      "unit": "cal",
+      "name": "Echo Bike",
+      "flags": [],
+      "note": "",
+      "name_raw": "Echo Bike",
+      "by_round": [
+       32,
+       24,
+       16
+      ],
+      "match": {
+       "status": "exact",
+       "candidates": [
+        {
+         "id": "assault-bike",
+         "name": "Air Bike",
+         "score": 1.0
+        },
+        {
+         "id": "og-shadow-boxing",
+         "name": "Shadow Boxing",
+         "score": 0.33
+        },
+        {
+         "id": "cycling",
+         "name": "Stationary Bike",
+         "score": 0.33
+        }
+       ]
+      }
+     },
+     {
+      "raw": "24 x Box Jump Over",
+      "amount": "24",
+      "unit": "reps",
+      "name": "Box Jump Over",
+      "flags": [],
+      "note": "",
+      "name_raw": "Box Jump Over",
+      "match": {
+       "status": "maybe",
+       "candidates": [
+        {
+         "id": "og-box-jump",
+         "name": "Box Jump",
+         "score": 0.67
+        },
+        {
+         "id": "jump-rope",
+         "name": "Jump Rope",
+         "score": 0.25
+        },
+        {
+         "id": "og-jumping-lunge",
+         "name": "Jumping Lunge",
+         "score": 0.25
+        }
+       ]
+      }
+     }
+    ],
+    "flow": []
+   },
+   {
+    "label": "D",
+    "kind": "rounds",
+    "cap_min": null,
+    "rounds": 3,
+    "note": "In Pairs 1:1 - 4 x 9:00 Blocks",
+    "items": [
+     {
+      "raw": "40/30/20 Cal Row Erg",
+      "amount": "40/30/20",
+      "unit": "cal",
+      "name": "Row Erg",
+      "flags": [],
+      "note": "",
+      "name_raw": "Row Erg",
+      "by_round": [
+       40,
+       30,
+       20
+      ],
+      "match": {
+       "status": "exact",
+       "candidates": [
+        {
+         "id": "rowing",
+         "name": "Rowing Machine",
+         "score": 1.0
+        },
+        {
+         "id": "banded-row",
+         "name": "Banded Row",
+         "score": 0.67
+        },
+        {
+         "id": "incline-row",
+         "name": "Incline Row",
+         "score": 0.67
+        }
+       ]
+      }
+     },
+     {
+      "raw": "16 x Burpee to Plate",
+      "amount": "16",
+      "unit": "reps",
+      "name": "Burpee to Plate",
+      "flags": [],
+      "note": "",
+      "name_raw": "Burpee to Plate",
+      "match": {
+       "status": "maybe",
+       "candidates": [
+        {
+         "id": "burpee",
+         "name": "Burpee",
+         "score": 0.5
+        },
+        {
+         "id": "half-burpee",
+         "name": "Half Burpee",
+         "score": 0.33
+        },
+        {
+         "id": "e4aFmFY",
+         "name": "Plate Front Raise",
+         "score": 0.25
+        }
+       ]
+      }
+     }
+    ],
+    "flow": []
+   }
+  ],
+  "notes": [
+   "Erg Pacing: 1800/1350/900"
+  ],
+  "unparsed": [],
+  "unconfirmed_terms": [
+   {
+    "abbr": "DBall",
+    "meaning": "Dead Ball"
+   },
+   {
+    "abbr": "TNG",
+    "meaning": "Touch and Go"
+   },
+   {
+    "abbr": "GTS",
+    "meaning": "Ground to Shoulder"
+   }
+  ]
+ }
+}

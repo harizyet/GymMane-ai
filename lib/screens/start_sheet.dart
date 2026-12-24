@@ -3,6 +3,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../fork/ai_suggestion_sheet.dart';
 import '../fork/fork_strings.dart';
+import '../fork/scan_sheet.dart';
 import '../l10n/l10n.dart';
 import '../models/workout.dart';
 import '../state/fit_state.dart';
@@ -82,6 +83,9 @@ class StartSheet extends StatelessWidget {
                     _option(context, gc, PhosphorIconsRegular.sparkle, ForkStrings.aiSuggestion,
                         () => showAiSuggestionSheet(navContext)),
                   ],
+                  const SizedBox(height: 8),
+                  _option(context, gc, PhosphorIconsRegular.camera, ForkStrings.scanTitle,
+                      () => showScanWorkoutSheet(navContext, day: day)),
                 ],
               ),
             ),

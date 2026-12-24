@@ -1,0 +1,705 @@
+{
+ "id": "ead9e97599064ab4b2303a066c139ee4",
+ "transcript": "LIP 43 56\n12 DAYS OF CHRISTMAS\nWARM UP\n4:00 Cap\n10:10 x Inchworm + Push Up\n16 x Alt Cossack Squat\n:30 x Hollow Hold or 20 x Hollow Rock\n1:00 Erg Effort or 200m Run\n40:00 CAP\n1 x 200/150m Run or\n12 x Push Up + 12 x V-Up\n2 x DBall GTOS (Heavy)\n3.3 x SA DB/KB Push Press\n4 x Alt DB/KB Hang Clean\n5 x Pull Up Variation\n6 x TTB/K2C\n7 x KBS (AHAP)\n8 x KB Goblet Squat (AHAP)\n9 Cal Bike Erg/Echo/Schwinn\n10 x Burpee\n11 Cal Row/Ski Erg\n12 x Alt DB/KB Buster\nFlow\n1\n2-1\n3-2-1\n4-3-2-1\n5-4-3-2-1\n6-5-4-3-2-1\n7-6-5-4-3-2-1\n8-7-6-5-4-3-2-1\n9-8-7-6-5-4-3-2-1\n10-9-8-7-6-5-4-3-2-1\n11-10-9-8-7-6-5-4-3-2-1\n12-11-10-9-8-7-6-5-4-3-2-1\n*Weight Guide\nDBall = 30-60% BW\nDB/KB = 15-30% BW",
+ "programme": {
+  "title": "12 DAYS OF CHRISTMAS",
+  "sections": [
+   {
+    "label": "Warm up",
+    "kind": "warmup",
+    "cap_min": 4.0,
+    "rounds": null,
+    "note": "",
+    "items": [
+     {
+      "raw": "10:10 x Inchworm + Push Up",
+      "amount": "10:10",
+      "unit": "reps",
+      "name": "Inchworm + Push Up",
+      "flags": [
+       "ambiguous_amount"
+      ],
+      "note": "",
+      "name_raw": "Inchworm + Push Up",
+      "match": {
+       "status": "maybe",
+       "candidates": [
+        {
+         "id": "I4hDWkc",
+         "name": "Push-up",
+         "score": 0.67
+        },
+        {
+         "id": "A9qxk2F",
+         "name": "Archer Push Up",
+         "score": 0.5
+        },
+        {
+         "id": "wigSg76",
+         "name": "Clap Push Up",
+         "score": 0.5
+        }
+       ]
+      }
+     },
+     {
+      "raw": "16 x Alt Cossack Squat",
+      "amount": "16",
+      "unit": "reps",
+      "name": "Alternating Cossack Squat",
+      "flags": [],
+      "note": "",
+      "name_raw": "Alt Cossack Squat",
+      "match": {
+       "status": "maybe",
+       "candidates": [
+        {
+         "id": "cossack-squat",
+         "name": "Cossack Squat",
+         "score": 0.67
+        },
+        {
+         "id": "GWoKnIm",
+         "name": "Weighted Cossack Squats",
+         "score": 0.5
+        },
+        {
+         "id": "assisted-squat",
+         "name": "Assisted Squat",
+         "score": 0.25
+        }
+       ]
+      }
+     },
+     {
+      "raw": ":30 x Hollow Hold or 20 x Hollow Rock",
+      "amount": ":30",
+      "unit": "sec",
+      "name": "Hollow Hold",
+      "flags": [],
+      "note": "",
+      "name_raw": "Hollow Hold",
+      "alternatives": [
+       {
+        "raw": "20 x Hollow Rock",
+        "amount": "20",
+        "unit": "reps",
+        "name": "Hollow Rock",
+        "flags": [],
+        "note": "",
+        "name_raw": "Hollow Rock",
+        "match": {
+         "status": "exact",
+         "candidates": [
+          {
+           "id": "hollow-rock",
+           "name": "Hollow Rock",
+           "score": 1.0
+          },
+          {
+           "id": "og-frog-stretch",
+           "name": "Frog Stretch",
+           "score": 0.25
+          },
+          {
+           "id": "hollow-body-hold",
+           "name": "Hollow Body Hold",
+           "score": 0.25
+          }
+         ]
+        }
+       }
+      ],
+      "match": {
+       "status": "maybe",
+       "candidates": [
+        {
+         "id": "hollow-body-hold",
+         "name": "Hollow Body Hold",
+         "score": 0.67
+        },
+        {
+         "id": "hollow-rock",
+         "name": "Hollow Rock",
+         "score": 0.33
+        },
+        {
+         "id": "superman-hold",
+         "name": "Superman Hold",
+         "score": 0.33
+        }
+       ]
+      }
+     },
+     {
+      "raw": "1:00 Erg Effort or 200m Run",
+      "amount": "1:00",
+      "unit": "min",
+      "name": "Erg Effort",
+      "flags": [],
+      "note": "",
+      "name_raw": "Erg Effort",
+      "alternatives": [
+       {
+        "raw": "200m Run",
+        "amount": "200",
+        "unit": "m",
+        "name": "Run",
+        "flags": [],
+        "note": "",
+        "name_raw": "Run",
+        "match": {
+         "status": "maybe",
+         "candidates": [
+          {
+           "id": "outdoor-run",
+           "name": "Outdoor Run",
+           "score": 0.5
+          },
+          {
+           "id": "running",
+           "name": "Treadmill Run",
+           "score": 0.5
+          }
+         ]
+        }
+       }
+      ],
+      "match": {
+       "status": "new",
+       "candidates": []
+      }
+     }
+    ],
+    "flow": []
+   },
+   {
+    "label": "Main",
+    "kind": "for_time",
+    "cap_min": 40.0,
+    "rounds": null,
+    "note": "",
+    "items": [
+     {
+      "raw": "1 x 200/150m Run or 12 x Push Up + 12 x V-Up",
+      "amount": "200/150",
+      "unit": "m",
+      "name": "Run",
+      "flags": [],
+      "mult": "1",
+      "note": "",
+      "name_raw": "Run",
+      "alternatives": [
+       {
+        "raw": "12 x Push Up + 12 x V-Up",
+        "amount": "12",
+        "unit": "reps",
+        "name": "Push Up + 12 x V-Up",
+        "flags": [],
+        "note": "",
+        "name_raw": "Push Up + 12 x V-Up",
+        "parts": [
+         {
+          "raw": "12 x Push Up",
+          "amount": "12",
+          "unit": "reps",
+          "name": "Push Up",
+          "flags": [],
+          "note": "",
+          "name_raw": "Push Up",
+          "match": {
+           "status": "exact",
+           "candidates": [
+            {
+             "id": "I4hDWkc",
+             "name": "Push-up",
+             "score": 1.0
+            },
+            {
+             "id": "A9qxk2F",
+             "name": "Archer Push Up",
+             "score": 0.67
+            },
+            {
+             "id": "wigSg76",
+             "name": "Clap Push Up",
+             "score": 0.67
+            }
+           ]
+          }
+         },
+         {
+          "raw": "12 x V-Up",
+          "amount": "12",
+          "unit": "reps",
+          "name": "V-Up",
+          "flags": [],
+          "note": "",
+          "name_raw": "V-Up",
+          "match": {
+           "status": "exact",
+           "candidates": [
+            {
+             "id": "v-up",
+             "name": "V-Up",
+             "score": 1.0
+            },
+            {
+             "id": "T2mxWqc",
+             "name": "Chin-up",
+             "score": 0.33
+            },
+            {
+             "id": "lBDjFxJ",
+             "name": "Pull-up",
+             "score": 0.33
+            }
+           ]
+          }
+         }
+        ],
+        "match": {
+         "status": "maybe",
+         "candidates": [
+          {
+           "id": "I4hDWkc",
+           "name": "Push-up",
+           "score": 0.5
+          },
+          {
+           "id": "v-up",
+           "name": "V-Up",
+           "score": 0.5
+          },
+          {
+           "id": "A9qxk2F",
+           "name": "Archer Push Up",
+           "score": 0.4
+          }
+         ]
+        }
+       }
+      ],
+      "match": {
+       "status": "maybe",
+       "candidates": [
+        {
+         "id": "outdoor-run",
+         "name": "Outdoor Run",
+         "score": 0.5
+        },
+        {
+         "id": "running",
+         "name": "Treadmill Run",
+         "score": 0.5
+        }
+       ]
+      }
+     },
+     {
+      "raw": "2 x DBall GTOS (Heavy)",
+      "amount": "2",
+      "unit": "reps",
+      "name": "Dead Ball Ground to Overhead",
+      "flags": [],
+      "note": "Heavy",
+      "name_raw": "DBall GTOS",
+      "expanded": [
+       {
+        "abbr": "DBall",
+        "meaning": "Dead Ball"
+       },
+       {
+        "abbr": "GTOS",
+        "meaning": "Ground to Overhead"
+       }
+      ],
+      "match": {
+       "status": "new",
+       "candidates": []
+      }
+     },
+     {
+      "raw": "3.3 x SA DB/KB Push Press",
+      "amount": "3.3",
+      "unit": "reps",
+      "name": "Single Arm Dumbbell/Kettlebell Push Press",
+      "flags": [
+       "ambiguous_amount"
+      ],
+      "note": "",
+      "name_raw": "SA DB/KB Push Press",
+      "match": {
+       "status": "maybe",
+       "candidates": [
+        {
+         "id": "single-arm-dumbbell-bench-press",
+         "name": "Single-Arm Dumbbell Bench Press",
+         "score": 0.57
+        },
+        {
+         "id": "single-arm-dumbbell-shoulder-press",
+         "name": "Single-Arm Dumbbell Shoulder Press",
+         "score": 0.57
+        },
+        {
+         "id": "kettlebell-push-press",
+         "name": "Kettlebell Push Press",
+         "score": 0.5
+        }
+       ]
+      }
+     },
+     {
+      "raw": "4 x Alt DB/KB Hang Clean",
+      "amount": "4",
+      "unit": "reps",
+      "name": "Alternating Dumbbell/Kettlebell Hang Clean",
+      "flags": [],
+      "note": "",
+      "name_raw": "Alt DB/KB Hang Clean",
+      "match": {
+       "status": "new",
+       "candidates": []
+      }
+     },
+     {
+      "raw": "5 x Pull Up Variation",
+      "amount": "5",
+      "unit": "reps",
+      "name": "Pull Up Variation",
+      "flags": [],
+      "note": "",
+      "name_raw": "Pull Up Variation",
+      "match": {
+       "status": "maybe",
+       "candidates": [
+        {
+         "id": "lBDjFxJ",
+         "name": "Pull-up",
+         "score": 0.67
+        },
+        {
+         "id": "72BC5Za",
+         "name": "Archer Pull Up",
+         "score": 0.5
+        },
+        {
+         "id": "kiJ4Z2K",
+         "name": "Assisted Pull-up",
+         "score": 0.5
+        }
+       ]
+      }
+     },
+     {
+      "raw": "6 x TTB/K2C",
+      "amount": "6",
+      "unit": "reps",
+      "name": "Toes to Bar/Knees to Chest",
+      "flags": [],
+      "note": "",
+      "name_raw": "TTB/K2C",
+      "expanded": [
+       {
+        "abbr": "K2C",
+        "meaning": "Knees to Chest"
+       }
+      ],
+      "match": {
+       "status": "new",
+       "candidates": []
+      }
+     },
+     {
+      "raw": "7 x KBS (AHAP)",
+      "amount": "7",
+      "unit": "reps",
+      "name": "Kettlebell Swing",
+      "flags": [],
+      "note": "AHAP",
+      "name_raw": "KBS",
+      "expanded": [
+       {
+        "abbr": "KBS",
+        "meaning": "Kettlebell Swing"
+       }
+      ],
+      "match": {
+       "status": "exact",
+       "candidates": [
+        {
+         "id": "kettlebell-swing",
+         "name": "Kettlebell Swing",
+         "score": 1.0
+        },
+        {
+         "id": "og-kettlebell-clean",
+         "name": "Kettlebell Clean",
+         "score": 0.33
+        },
+        {
+         "id": "kettlebell-halo",
+         "name": "Kettlebell Halo",
+         "score": 0.33
+        }
+       ]
+      }
+     },
+     {
+      "raw": "8 x KB Goblet Squat (AHAP)",
+      "amount": "8",
+      "unit": "reps",
+      "name": "Kettlebell Goblet Squat",
+      "flags": [],
+      "note": "AHAP",
+      "name_raw": "KB Goblet Squat",
+      "match": {
+       "status": "exact",
+       "candidates": [
+        {
+         "id": "kettlebell-goblet-squat",
+         "name": "Kettlebell Goblet Squat",
+         "score": 1.0
+        },
+        {
+         "id": "yn8yg1r",
+         "name": "Dumbbell Goblet Squat",
+         "score": 0.5
+        },
+        {
+         "id": "kettlebell-front-squat",
+         "name": "Kettlebell Front Squat",
+         "score": 0.5
+        }
+       ]
+      }
+     },
+     {
+      "raw": "9 Cal Bike Erg/Echo/Schwinn",
+      "amount": "9",
+      "unit": "cal",
+      "name": "Bike Erg/Echo/Schwinn",
+      "flags": [],
+      "note": "",
+      "name_raw": "Bike Erg/Echo/Schwinn",
+      "match": {
+       "status": "exact",
+       "candidates": [
+        {
+         "id": "assault-bike",
+         "name": "Air Bike",
+         "score": 1.0
+        },
+        {
+         "id": "og-shadow-boxing",
+         "name": "Shadow Boxing",
+         "score": 0.33
+        },
+        {
+         "id": "cycling",
+         "name": "Stationary Bike",
+         "score": 0.33
+        }
+       ]
+      }
+     },
+     {
+      "raw": "10 x Burpee",
+      "amount": "10",
+      "unit": "reps",
+      "name": "Burpee",
+      "flags": [],
+      "note": "",
+      "name_raw": "Burpee",
+      "match": {
+       "status": "exact",
+       "candidates": [
+        {
+         "id": "burpee",
+         "name": "Burpee",
+         "score": 1.0
+        },
+        {
+         "id": "half-burpee",
+         "name": "Half Burpee",
+         "score": 0.5
+        }
+       ]
+      }
+     },
+     {
+      "raw": "11 Cal Row/Ski Erg",
+      "amount": "11",
+      "unit": "cal",
+      "name": "Row/Ski Erg",
+      "flags": [],
+      "note": "",
+      "name_raw": "Row/Ski Erg",
+      "match": {
+       "status": "maybe",
+       "candidates": [
+        {
+         "id": "rowing",
+         "name": "Rowing Machine",
+         "score": 0.5
+        },
+        {
+         "id": "skierg",
+         "name": "Ski Erg",
+         "score": 0.5
+        },
+        {
+         "id": "banded-row",
+         "name": "Banded Row",
+         "score": 0.4
+        }
+       ]
+      }
+     },
+     {
+      "raw": "12 x Alt DB/KB Buster",
+      "amount": "12",
+      "unit": "reps",
+      "name": "Alternating Dumbbell/Kettlebell Buster",
+      "flags": [],
+      "note": "",
+      "name_raw": "Alt DB/KB Buster",
+      "match": {
+       "status": "new",
+       "candidates": []
+      }
+     }
+    ],
+    "flow": [
+     [
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      2,
+      1
+     ],
+     [
+      4,
+      3,
+      2,
+      1
+     ],
+     [
+      5,
+      4,
+      3,
+      2,
+      1
+     ],
+     [
+      6,
+      5,
+      4,
+      3,
+      2,
+      1
+     ],
+     [
+      7,
+      6,
+      5,
+      4,
+      3,
+      2,
+      1
+     ],
+     [
+      8,
+      7,
+      6,
+      5,
+      4,
+      3,
+      2,
+      1
+     ],
+     [
+      9,
+      8,
+      7,
+      6,
+      5,
+      4,
+      3,
+      2,
+      1
+     ],
+     [
+      10,
+      9,
+      8,
+      7,
+      6,
+      5,
+      4,
+      3,
+      2,
+      1
+     ],
+     [
+      11,
+      10,
+      9,
+      8,
+      7,
+      6,
+      5,
+      4,
+      3,
+      2,
+      1
+     ],
+     [
+      12,
+      11,
+      10,
+      9,
+      8,
+      7,
+      6,
+      5,
+      4,
+      3,
+      2,
+      1
+     ]
+    ]
+   }
+  ],
+  "notes": [
+   "Weight Guide",
+   "DBall = 30-60% BW",
+   "DB/KB = 15-30% BW"
+  ],
+  "unparsed": [],
+  "unconfirmed_terms": [
+   {
+    "abbr": "DBall",
+    "meaning": "Dead Ball"
+   },
+   {
+    "abbr": "GTOS",
+    "meaning": "Ground to Overhead"
+   },
+   {
+    "abbr": "K2C",
+    "meaning": "Knees to Chest"
+   },
+   {
+    "abbr": "KBS",
+    "meaning": "Kettlebell Swing"
+   }
+  ]
+ }
+}
