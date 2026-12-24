@@ -9,7 +9,9 @@ ScanItem scan(String name) => ScanItem.fromJson({
   'raw': '12 x $name',
   'match': {
     'status': 'likely',
-    'candidates': [{'id': 'wrong', 'name': 'Stale suggestion', 'score': 0.8}],
+    'candidates': [
+      {'id': 'wrong', 'name': 'Stale suggestion', 'score': 0.8},
+    ],
   },
 });
 
@@ -40,10 +42,29 @@ void main() {
     expect(scan('Hamstring Roller Curl').chosenId, isNull);
   });
 
+  test('Toes to Hips is its own exercise and every REVL movement has a provenance level', () {
+    expect(scan('TTH').chosenId, 'revl-toes-to-hips');
+    expect(scan('Toes to Hips').chosenId, 'revl-toes-to-hips');
+    expect(revlProvenance('revl-toes-to-hips'), RevlProvenance.official);
+    for (final e in kRevlExercises) {
+      expect(e.steps.length, greaterThanOrEqualTo(4), reason: e.id);
+      expect(kRevlProvenance.containsKey(e.id) || revlProvenance(e.id) == RevlProvenance.synthesised, isTrue);
+    }
+    expect(
+      scan('Toes to Bar/TTH/Knees to Chest').candidates.map((c) => c.id),
+      containsAll(['revl-ttb', 'revl-toes-to-hips', 'uWpxD4v']),
+    );
+  });
+
   test('a slash prescription offers alternatives without auto-selecting', () {
-    for (final line in ['Toes to Bar/TTH/Knees to Chest', 'Box Jump Over / Step Over',
-        'Alternating Dumbbell/Kettlebell Hang Clean', 'Burpee Pull Up/Bar Touch',
-        'Single Arm Dumbbell Overhead Forward/Walking Lunge', 'Erg Effort']) {
+    for (final line in [
+      'Toes to Bar/TTH/Knees to Chest',
+      'Box Jump Over / Step Over',
+      'Alternating Dumbbell/Kettlebell Hang Clean',
+      'Burpee Pull Up/Bar Touch',
+      'Single Arm Dumbbell Overhead Forward/Walking Lunge',
+      'Erg Effort',
+    ]) {
       final item = scan(line);
       expect(item.needsCheck, isTrue, reason: line);
       expect(item.chosenId, isNull);
@@ -53,8 +74,11 @@ void main() {
 
   test('unconfirmed abbreviations preserve board text', () {
     final item = ScanItem.fromJson({
-      'name': 'Dead Ball Ground to Overhead', 'name_raw': 'DBall GTOS',
-      'expanded': [{'abbr': 'GTOS'}],
+      'name': 'Dead Ball Ground to Overhead',
+      'name_raw': 'DBall GTOS',
+      'expanded': [
+        {'abbr': 'GTOS'},
+      ],
     });
     expect(item.chosenId, isNull);
     expect(item.name, 'DBall GTOS');

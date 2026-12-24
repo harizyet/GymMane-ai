@@ -21,10 +21,29 @@ The step lists in `lib/fork/revl_catalogue.dart` were rewritten in plain words f
 | Inchworm with push-up, plank to pike | [ACE inchworms](https://www.acefitness.org/resources/everyone/exercise-library/254/inchworms/), [Sweat inchworm and push-up](https://www.sweat.com/exercises/inchworm-push-up), [Livestrong plank to pike](https://livestrong.com/article/13769268-plank-pike-jump) |
 | Atomic sit up | [Fitwill atomic sit-up](https://fitwill.app/exercise/8625/atomic-sit-up/), [ACE V-ups](https://www.acefitness.org/resources/everyone/exercise-library/242/v-ups/) |
 
-## Weak spots (no good source found, written from the nearest movement)
+## Verification levels
 
-- Dead ball ground to shoulder / to overhead and the shoulder lunge: from dead ball clean and strongman shouldering guides. No REVL-specific standard was found.
-- Atomic sit up, burpee bar touch, burpee to plate, box step over, alternating devil's press and dumbbell hang snatch: no dedicated guide found. The steps combine the closest movements and tell the athlete to follow the board.
-- The strict toes-to-bar steps are inferred from the kipping guides.
+Each movement has a level in `kRevlProvenance` (`lib/fork/revl_catalogue.dart`):
 
-Ask the REVL coaches for the class standard on these and correct the steps.
+- **official**: REVL's own documentation names the movement. It gives no technique, so the steps still come from outside sources.
+- **external**: a published standard or technique guide describes it.
+- **synthesised**: written from the nearest documented movement. Needs a coach to confirm.
+- **coach**: confirmed with a REVL coach. None yet.
+
+## Checked against the pages themselves (24 Dec 2026)
+
+- REVL Race The Globe ([Brisbane](https://revltraining.com/race-the-globe/), [Singapore](https://revltraining.sg/rtg/)): names Knees to Chest (Everyday/White), Toes to Hips (Intermediate/Grey) and Toes to Bar (Elite/Black), and lists "Burpee Pull Up/Bar Touch". It gives **no technique or rep standard** for any movement, and does not define dead ball movements.
+- [iF3 Movement Standards 2026](https://functionalfitness.sport/wp-content/uploads/2026/02/iF3-Movement-Standards-2026.pdf): real written standards, used for Box Step Over (15.05), Box Jump Over (10.05), Burpee Jump Over Object (10.01), Burpee to Target (10.03), Toes to Bar (7.01), Devil's Press (15.07) and Hang Power Clean (3.05).
+- [Iron Edge heavy dead ball training](https://ironedge.com.au/blog/post/heavy-dead-ball-training): shouldering, shoulder squat and walking shoulder lunge.
+- [BodySmart atomic sit-up](https://bodysmart.dk/en/exercises/atomic-sit-ups): the four steps.
+- [Horton Barbell](https://hortonbarbell.com/toes-to-bar-alternatives/): hanging straight-leg raise to hip height. It never says "toes to hips", so the Toes to Hips steps are an equivalent-movement match.
+- [Apex Games format](https://apexgames.fit/format/): shows Deadball Ground to Overhead is a competition movement. No technique.
+
+## Not verified
+
+- A Nine.com.au article cited for dead ball ground to shoulder could not be fetched here.
+- The Competition Corner PDF cited for the alternating devil's press returned 404. The [Reps & Time movement standards PDF](https://register.repsandtime.co.nz/static/img/triple_x/movement-standards.pdf) cited for burpee to plate has no readable text, so burpee to plate stays synthesised.
+- The ASCA single-arm dumbbell hang snatch article is members-only, and CrossFit's strict toes-to-bar page is one short paragraph. Strict Toes to Bar and the dumbbell hang snatch stay synthesised.
+- Dead Ball Ground to Overhead: only the movement's existence is confirmed.
+
+Ask a REVL coach about every movement not marked official or external, and the Toes to Hips standard.

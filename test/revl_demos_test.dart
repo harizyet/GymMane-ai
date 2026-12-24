@@ -47,7 +47,8 @@ void main() {
       final m = jsonDecode(File('$dir/manifest.json').readAsStringSync()) as Map<String, dynamic>;
       final r = RevlDemos.instance..resetForTest();
       r.setManifestForTest(m);
-      final ids = {for (final e in kRevlExercises) e.id};
+      // Toes to Hips was added after the illustration set; it keeps GymMane's art until a set arrives.
+      final ids = {for (final e in kRevlExercises) e.id}..remove('revl-toes-to-hips');
       expect(r.count, ids.length);
       for (final id in ids) {
         expect(r.has(id), isTrue, reason: id);
