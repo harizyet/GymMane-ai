@@ -83,6 +83,12 @@ void main() {
     expect(note('grey'), contains('Prescribed: 30 cal (Grey'));
     expect(note('black'), contains('Prescribed: 40 cal (Black'));
     expect(p.hasLevels, isTrue);
+    // one exercise can be set to the level actually done, whatever the programme level is
+    p.level = 'black';
+    final bikeItem = p.sections[1].items.first;
+    bikeItem.levelPick = 'grey';
+    expect(p.toPlan(name: 'x').items[4].loggingNote, contains('Prescribed: 30 cal (Grey; written 40/30/20)'));
+    expect(p.toPlan(name: 'x').items[5].loggingNote, isNot(contains('Prescribed: 30')));
     // two values are an option, not levels: the level does not change them, the pick does
     final x = programme('xmas');
     x.level = 'black';

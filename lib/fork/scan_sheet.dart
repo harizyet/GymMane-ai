@@ -2,7 +2,6 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/workout.dart';
 import '../state/fit_state.dart';
@@ -12,6 +11,7 @@ import '../widgets/photo_source_sheet.dart';
 import '../widgets/ui_kit.dart';
 import 'fork_strings.dart';
 import 'scan_client.dart';
+import 'scan_level.dart';
 import 'scan_models.dart';
 
 typedef ScanPicker = Future<({Uint8List bytes, String mime})?> Function(BuildContext context);
@@ -64,13 +64,11 @@ class _ScanWorkoutSheetState extends State<ScanWorkoutSheet> {
   @override
   void initState() {
     super.initState();
-    SharedPreferences.getInstance().then((p) {
-      final l = p.getString('scan_level');
-      if (l != null && mounted) {
-        _level = l;
-        _p?.level = l;
-        setState(() {});
-      }
+    ScanLevel.instance.ensureLoaded().then((_) {
+      if (!mounted) return;
+      _level = ScanLevel.instance.value.value;
+      _p?.level = _level;
+      setState(() {});
     });
   }
 
@@ -293,6 +291,22 @@ class _ScanWorkoutSheetState extends State<ScanWorkoutSheet> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(it.name, style: TextStyle(color: gc.text, fontSize: 14)),
+              if (it.hasLevels)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4, bottom: 2),
+                  child: Wrap(spacing: 6, runSpacing: 6, children: [
+                    for (final l in ScanLevel.all)
+                      Pill(
+                        label: '${ForkStrings.scanLevelName(l)} ${it.levelAmount(l)}',
+                        bg: (it.levelPick ?? it.level) == l ? gc.ember : gc.bgRaised2,
+                        fg: (it.levelPick ?? it.level) == l ? gc.onEmber : gc.textSecondary,
+                        onTap: () => setState(() => it.levelPick = l),
+                        hPad: 10,
+                        vPad: 5,
+                        fontSize: 12,
+                      ),
+                  ]),
+                ),
               if (it.hasOptions)
                 Padding(
                   padding: const EdgeInsets.only(top: 4, bottom: 2),
@@ -342,8 +356,13 @@ class _ScanWorkoutSheetState extends State<ScanWorkoutSheet> {
                 setState(() {
                   _level = l;
                   p.level = l;
+                  for (final sec in p.sections) {
+                    for (final i in sec.items) {
+                      i.levelPick = null; // changing the programme level restarts every line from it
+                    }
+                  }
                 });
-                SharedPreferences.getInstance().then((x) => x.setString('scan_level', l));
+                ScanLevel.instance.set(l);
               },
               hPad: 14,
               vPad: 8,

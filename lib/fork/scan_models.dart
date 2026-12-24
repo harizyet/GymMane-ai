@@ -36,6 +36,7 @@ class ScanItem {
   /// the easiest). Two values (200/150 m) are not levels: they are an option the owner picks per line.
   final List<int>? levels;
   String level = 'white';
+  String? levelPick; // the level actually done on this line, when it differs from the programme's
   int pick = 0; // which of a two-value option is chosen, in the order written
   final String matchStatus; // exact, likely, maybe, new
   final List<({String id, String name, double score})> candidates;
@@ -82,7 +83,13 @@ class ScanItem {
     if (l == null || amount == null || amount!.split('/').length != l.length) return amount;
     if (l.length == 2) return '${l[pick.clamp(0, 1)]}';
     final up = [...l]..sort();
-    return '${up[const {'white': 0, 'grey': 1, 'black': 2}[level]!]}';
+    return '${up[const {'white': 0, 'grey': 1, 'black': 2}[levelPick ?? level]!]}';
+  }
+
+  /// The three values by level, e.g. white 20 / grey 30 / black 40.
+  String levelAmount(String l) {
+    final up = [...levels!]..sort();
+    return _format('${up[const {'white': 0, 'grey': 1, 'black': 2}[l]!]}');
   }
 
   /// The prescription for one of the two options, e.g. "200 m".
@@ -210,7 +217,7 @@ class ScanProgramme {
         final lines = <String>[
           if (first) s.heading,
           if (s.kind == 'ladder' || s.flow.isNotEmpty) 'Ladder: ${s.flow.map((r) => r.join('-')).join(' | ')}',
-          if (it.prescription.isNotEmpty) 'Prescribed: ${it.prescription}${it.hasLevels ? ' (${_cap(level)}; written ${it.amount})' : it.hasOptions ? ' (chosen from ${it.amount})' : ''}',
+          if (it.prescription.isNotEmpty) 'Prescribed: ${it.prescription}${it.hasLevels ? ' (${_cap(it.levelPick ?? level)}; written ${it.amount})' : it.hasOptions ? ' (chosen from ${it.amount})' : ''}',
           if (it.ambiguous) 'Check amount: ${it.amount} (each side?)',
           if (it.note.isNotEmpty) it.note,
           if (it.alternatives.isNotEmpty) 'Or: ${it.alternatives.map((a) => a.raw).join(' / ')}',
