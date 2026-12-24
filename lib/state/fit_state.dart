@@ -12,7 +12,7 @@ import 'package:sync/detailed_muscles.dart';
 import '../widgets/glass.dart';
 import '../catalog/detailed_muscles.dart';
 import '../catalog/exercise_catalog.dart';
-import '../fork/owngym_extras.dart';
+import '../fork/revl_catalogue.dart';
 import '../catalog/program_templates.dart';
 import '../l10n/l10n.dart';
 import '../models/exercise.dart';
@@ -1313,7 +1313,10 @@ class FitState extends FitCore
   Exercise? _planExercise(PlanItem item, {bool create = false}) {
     final byId = item.id == null ? null : exerciseById(item.id!);
     if (byId != null && (item.name.isEmpty || !isCustom(byId.id) || byId.name == item.name)) return byId;
-    final byName = matchExerciseByName(item.name);
+    // Unresolved scan labels must not silently become different movements.
+    final byName = item.exactNameOnly
+        ? allExercises.where((e) => e.name.toLowerCase() == item.name.toLowerCase()).firstOrNull
+        : matchExerciseByName(item.name);
     if (byName != null) return byName;
     if (!create || (item.muscle ?? '').isEmpty) return null;
     final muscle = kMuscles.any((m) => m.id == item.muscle) ? item.muscle! : 'chest';

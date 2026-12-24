@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymmane/catalog/exercise_catalog.dart';
 import 'package:gymmane/fork/owngym_extras.dart';
+import 'package:gymmane/fork/revl_catalogue.dart';
 import 'package:gymmane/models/exercise.dart';
 import 'package:gymmane/services/local_store.dart';
 import 'package:gymmane/state/fit_state.dart';
@@ -36,7 +37,7 @@ void main() {
     await Store.instance.init();
     fit.resetAllData();
     fit.clearExFilters();
-    expect(fit.allExercises.length, kExercises.length + kOwnGymExtras.length);
+    expect(fit.allExercises.length, kExercises.length + kOwnGymExtras.length + kRevlExercises.length);
     expect(fit.exerciseById('og-landmine-rotation'), isNull, reason: 'aliased to GymMane landmine-rotation');
     expect(fit.exerciseById('og-box-jump')?.name, 'Box Jump');
     expect(fit.exerciseById('SpYC0Kp')?.name, 'Dumbbell Bench Press', reason: 'GymMane exercises unchanged');

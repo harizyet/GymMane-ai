@@ -21,7 +21,7 @@ mixin LibraryState on FitCore {
 
   List<Exercise> get allExercises => [
         ...(_builtInExercises ??= [
-          for (final e in kBuiltInExercises)
+          for (final e in kWorkoutCatalogue)
             if (secondaryOverride[e.id] case final s?) e.copyWith(secondary: _cleanSecondary(e.primary, s)) else e,
         ]),
         ...customExercises,
@@ -37,7 +37,7 @@ mixin LibraryState on FitCore {
     if (i >= 0) {
       customExercises[i] = customExercises[i].copyWith(secondary: clean);
     } else {
-      final base = kBuiltInExercises.firstWhere((e) => e.id == id);
+      final base = kWorkoutCatalogue.firstWhere((e) => e.id == id);
       if (_sameMuscles(clean, _cleanSecondary(base.primary, base.secondary))) {
         secondaryOverride.remove(id);
       } else {
@@ -236,7 +236,7 @@ mixin LibraryState on FitCore {
 
   List<Exercise> similarExercises(Exercise ex, int n) {
     final all = allExercises;
-    return [...all.skip(kBuiltInExercises.length).toList().reversed, ...all.take(kBuiltInExercises.length)]
+    return [...all.skip(kWorkoutCatalogue.length).toList().reversed, ...all.take(kWorkoutCatalogue.length)]
         .where((e) => e.id != ex.id && e.primary == ex.primary && !isArchived(e.id))
         .take(n)
         .toList();

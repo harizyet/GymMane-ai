@@ -1,4 +1,5 @@
 import '../services/plan_share.dart';
+import 'revl_catalogue.dart';
 
 /// A scanned class programme as the planner returns it, editable during review. The original text is never
 /// altered; edits live on these objects and become the routine the owner starts or logs.
@@ -20,7 +21,7 @@ class ScanItem {
     this.hasUnconfirmed = false,
   }) {
     // A new exercise keeps the gym's own wording until its abbreviations are confirmed.
-    if (matchStatus == 'new' && hasUnconfirmed && nameRaw.isNotEmpty) name = nameRaw;
+    if ((matchStatus == 'new' || matchStatus == 'maybe') && hasUnconfirmed && nameRaw.isNotEmpty) name = nameRaw;
     final top = candidates.isEmpty ? null : candidates.first;
     if (matchStatus == 'exact' || matchStatus == 'likely') chosenId = top?.id;
   }
@@ -48,7 +49,9 @@ class ScanItem {
   bool get isNew => !isText && chosenId == null && matchStatus != 'maybe';
 
   factory ScanItem.fromJson(Map<String, dynamic> j) {
-    final m = (j['match'] as Map?) ?? const {};
+    final uncertain = (j['expanded'] as List? ?? const []).isNotEmpty;
+    final m = revlScanMatch(j['name'] as String? ?? '', uncertain: uncertain) ??
+        (j['match'] as Map?) ?? const {};
     return ScanItem(
       raw: j['raw'] as String? ?? '',
       name: j['name'] as String? ?? '',
@@ -66,7 +69,7 @@ class ScanItem {
       alternatives: [for (final a in (j['alternatives'] as List? ?? const [])) ScanItem.fromJson(a as Map<String, dynamic>)],
       parts: [for (final a in (j['parts'] as List? ?? const [])) ScanItem.fromJson(a as Map<String, dynamic>)],
       mult: j['mult'] as String?,
-      hasUnconfirmed: (j['expanded'] as List? ?? const []).isNotEmpty,
+      hasUnconfirmed: uncertain,
     );
   }
 
@@ -171,6 +174,7 @@ class ScanProgramme {
         if (it.removed || it.isText) continue;
         final lines = <String>[
           if (first) s.heading,
+          if (it.raw.isNotEmpty) 'Board: ${it.raw}',
           if (s.kind == 'ladder' || s.flow.isNotEmpty) 'Ladder: ${s.flow.map((r) => r.join('-')).join(' | ')}',
           if (it.prescription.isNotEmpty) 'Prescribed: ${it.prescription}${it.byRound == null ? '' : ' by round'}',
           if (it.ambiguous) 'Check amount: ${it.amount} (each side?)',
@@ -229,6 +233,7 @@ class ScanProgramme {
       it.name,
       sets.length,
       id: it.chosenId,
+      exactNameOnly: it.chosenId == null,
       plan: sets,
       loggingNote: note,
       muscle: muscle,
