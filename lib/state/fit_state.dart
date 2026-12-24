@@ -1462,12 +1462,13 @@ class FitState extends FitCore
           kind: setKindFrom(p.kind),
           sec: p.sec ?? item.sec,
           km: p.km ?? item.km,
+          cal: p.cal ?? item.cal,
           restSec: p.restSec,
           gear: p.gear,
         ),
     ];
     final working = explicit.where((p) => p.kind != SetKind.warmup).length;
-    final simple = item.reps == null && item.weightKg == null && item.sec == null && item.km == null;
+    final simple = item.reps == null && item.weightKg == null && item.sec == null && item.km == null && item.cal == null;
     final wanted = item.sets ?? (working > 0 || simple ? working : fallback);
     if (simple && explicit.isEmpty) return const [];
     return [
@@ -1480,6 +1481,7 @@ class FitState extends FitCore
           kind: setKindFrom(item.kind),
           sec: item.sec,
           km: item.km,
+          cal: item.cal,
         ),
     ];
   }
@@ -1516,6 +1518,7 @@ class FitState extends FitCore
                             if (p.weightKg != null) 'weight': _round3(p.weightKg!),
                             if (p.sec != null) 'time': p.sec,
                             if (p.km != null) 'distance': p.km,
+                            if (p.cal != null) 'calories': p.cal,
                             if (p.restSec != null) 'rest': p.restSec,
                             if (p.gear != null) 'gear': p.gear,
                           },

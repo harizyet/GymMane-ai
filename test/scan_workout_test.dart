@@ -10,6 +10,8 @@ import 'package:gymmane/screens/start_sheet.dart';
 import 'package:gymmane/theme/app_theme.dart';
 import 'package:gymmane/fork/scan_client.dart';
 import 'package:gymmane/fork/scan_models.dart';
+import 'package:gymmane/models/live_session.dart';
+import 'package:gymmane/models/workout.dart';
 import 'package:gymmane/services/local_store.dart';
 import 'package:gymmane/services/server/transport.dart';
 import 'package:gymmane/state/fit_state.dart';
@@ -147,6 +149,30 @@ void main() {
     final press = fit.session!.exercises[5]; // A: 24 x DB Push Press, three rounds of 24
     expect(press.sets.length, 3);
     expect(press.sets.every((x) => x.reps == 24), isTrue);
+    fit.resetAllData();
+  });
+
+  test('calorie lines carry the level amount into each set, show a Cal column, log, and round-trip', () {
+    final p = programme('sweat');
+    p.level = 'grey';
+    final plan = p.toPlan(name: 'Sweat Sprint', group: 'Class programmes');
+    expect([for (final x in plan.items[4].plan) x.cal], [30, 30, 30]);
+    fit.applyPlan([plan], copies: true);
+    fit.startRoutine(fit.routinesInGroup('Class programmes').single);
+    final bike = fit.session!.exercises[4];
+    expect(bike.sets.map((x) => x.cal).toList(), [30, 30, 30]);
+    expect(bike.sets.first.target!.cal, 30, reason: 'the plan stays frozen when the owner logs something else');
+    expect(fit.showsCalories(bike.id), isTrue);
+    fit.setSessionCal(4, 1, 24); // set 2 was too much: 24 cal instead of 30
+    expect(fit.session!.exercises[4].sets[1].cal, 24);
+    expect(fit.session!.exercises[4].sets[2].cal, 24, reason: 'later undone sets follow, like distance and time do');
+    final back = SessionSet.fromJson(bike.sets[1].toJson());
+    expect(back.cal, 24);
+    expect(back.target!.cal, 30);
+    final logged = LoggedSet.fromJson(LoggedSet(0, 0, sec: 600, cal: 24).toJson());
+    expect(logged.cal, 24);
+    expect(fit.loggedSetLabel(logged), contains('24 cal'));
+    expect(PlannedSet.fromJson(const PlannedSet(cal: 40).toJson()).cal, 40);
     fit.resetAllData();
   });
 

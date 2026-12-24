@@ -294,6 +294,7 @@ mixin WorkoutState on FitCore, SettingsState, LibraryState, PlacesState, StatsSt
         kind: p.kind,
         sec: !warm && hold != null ? hold : p.sec ?? b.sec,
         km: p.km ?? b.km,
+        cal: p.cal ?? b.cal,
         goal: own ? b.goal : (warm || p.repsMax == null ? null : p.repsLabel),
         target: _targetOf(p),
         rest: p.restSec,
@@ -305,7 +306,7 @@ mixin WorkoutState on FitCore, SettingsState, LibraryState, PlacesState, StatsSt
 
   SetTarget? _targetOf(PlannedSet p) {
     final t = SetTarget(
-        reps: p.reps, repsMax: p.repsMax, weightKg: p.weightKg, sec: p.sec, km: p.km, kind: p.kind, restSec: p.restSec, gear: p.gear);
+        reps: p.reps, repsMax: p.repsMax, weightKg: p.weightKg, sec: p.sec, km: p.km, cal: p.cal, kind: p.kind, restSec: p.restSec, gear: p.gear);
     return t.isEmpty ? null : t;
   }
 
@@ -448,9 +449,9 @@ mixin WorkoutState on FitCore, SettingsState, LibraryState, PlacesState, StatsSt
     final hold = id == null ? null : nextHoldSeconds(id, nth);
     final fromLast = [
       for (final l in last)
-        if ((l.sec ?? 0) > 0 || (l.km ?? 0) > 0)
+        if ((l.sec ?? 0) > 0 || (l.km ?? 0) > 0 || (l.cal ?? 0) > 0)
           SessionSet(0, cardio ? 0 : l.weight, false,
-              sec: hold ?? l.sec ?? (cardio ? 1200 : 30), km: cardio ? (l.km ?? 0) : null),
+              sec: hold ?? l.sec ?? (cardio ? 1200 : 30), km: cardio ? (l.km ?? 0) : null, cal: cardio ? l.cal : null),
     ];
     if (fromLast.isNotEmpty) return fromLast;
     if (cardio) return [SessionSet(0, 0, false, sec: 1200, km: 0)];
@@ -1187,6 +1188,7 @@ mixin WorkoutState on FitCore, SettingsState, LibraryState, PlacesState, StatsSt
     st.weight = prev.weight;
     if (prev.sec != null) st.sec = prev.sec;
     if (prev.km != null) st.km = prev.km;
+    if (prev.cal != null) st.cal = prev.cal;
     _persist();
     notifyListeners();
   }
@@ -1654,7 +1656,7 @@ mixin WorkoutState on FitCore, SettingsState, LibraryState, PlacesState, StatsSt
     } else {
       final last = sets.last;
       sets.add(SessionSet(last.reps, last.weight, false,
-          kind: last.kind, sec: last.sec, km: last.km, repsR: last.repsR));
+          kind: last.kind, sec: last.sec, km: last.km, cal: last.cal, repsR: last.repsR));
     }
     syncSides(ex);
     _persist();
@@ -1679,6 +1681,27 @@ mixin WorkoutState on FitCore, SettingsState, LibraryState, PlacesState, StatsSt
     _carry(exIdx, setIdx, (st) => st.km, (st, v) => st.km = v, _round3(km.clamp(0, 1000)));
     _persist();
     notifyListeners();
+  }
+
+  /// Cardio exercises show a Cal column when they are calorie machines, or when a set of this session
+  /// carries calories (planned or logged).
+  bool showsCalories(String id) {
+    if (modeOf(id) != 'cardio') return false;
+    if (LibraryState.calorieMachines.contains(id)) return true;
+    final s = session;
+    if (s == null) return false;
+    return s.exercises.any((e) => e.id == id && e.sets.any((x) => x.cal != null || x.target?.cal != null));
+  }
+
+  void setSessionCal(int exIdx, int setIdx, int cal) {
+    _carry(exIdx, setIdx, (st) => st.cal, (st, v) => st.cal = v, cal.clamp(0, 5000));
+    _persist();
+    notifyListeners();
+  }
+
+  void bumpSessionCal(int exIdx, int setIdx, int delta) {
+    final st = session!.exercises[exIdx].sets[setIdx];
+    setSessionCal(exIdx, setIdx, ((st.cal ?? 0) + delta).clamp(0, 5000));
   }
 
   void setSessionDistanceShown(int exIdx, int setIdx, double shown) =>
@@ -2483,6 +2506,7 @@ mixin WorkoutState on FitCore, SettingsState, LibraryState, PlacesState, StatsSt
           kind: st.kind,
           sec: st.sec,
           km: st.km,
+          cal: st.cal,
         ),
     ]);
   }
@@ -2677,6 +2701,7 @@ mixin WorkoutState on FitCore, SettingsState, LibraryState, PlacesState, StatsSt
             kind: st.kind,
             sec: st.sec,
             km: st.km,
+            cal: st.cal,
           ),
       ]);
     }
@@ -2789,6 +2814,7 @@ mixin WorkoutState on FitCore, SettingsState, LibraryState, PlacesState, StatsSt
             kind: st.kind,
             sec: st.sec,
             km: st.km,
+            cal: st.cal,
           ),
       ]);
     }
@@ -3090,7 +3116,7 @@ mixin WorkoutState on FitCore, SettingsState, LibraryState, PlacesState, StatsSt
           : (sleep: s.sleep, energy: s.energy, stars: s.stars, strain: s.strain);
 
   SessionSet _resumedSet(LoggedSet x, SetTarget? target, [String? gear]) => SessionSet(x.sided ? x.left! : x.reps, x.weight, true,
-      kind: x.kind, rpe: x.rpe, sec: x.sec, km: x.km, note: x.note, repsR: x.right, target: target, rest: target?.restSec, gear: gear ?? target?.gear);
+      kind: x.kind, rpe: x.rpe, sec: x.sec, km: x.km, cal: x.cal, note: x.note, repsR: x.right, target: target, rest: target?.restSec, gear: gear ?? target?.gear);
 
   /// Rebuilds the exercises of a finished session. Planned targets and sets that were skipped come back too.
   List<SessionExercise> _resumedExercises(LoggedSession ls) {
@@ -3109,7 +3135,7 @@ mixin WorkoutState on FitCore, SettingsState, LibraryState, PlacesState, StatsSt
             } else if (r.status == SetStatus.skipped && r.target != null) {
               final t = r.target!;
               out.add(SessionSet(t.reps ?? 0, t.weightKg ?? 0, false,
-                  kind: t.kind, sec: t.sec, km: t.km, target: t, rest: t.restSec, gear: r.gear ?? t.gear));
+                  kind: t.kind, sec: t.sec, km: t.km, cal: t.cal, target: t, rest: t.restSec, gear: r.gear ?? t.gear));
             }
           }
           return out.isEmpty ? [for (final x in e.sets) _resumedSet(x, null)] : out;

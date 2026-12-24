@@ -1,13 +1,14 @@
 import 'dart:convert';
 
 class PlanSet {
-  const PlanSet({this.reps, this.repsMax, this.weightKg, this.kind = 0, this.sec, this.km, this.restSec, this.gear});
+  const PlanSet({this.reps, this.repsMax, this.weightKg, this.kind = 0, this.sec, this.km, this.cal, this.restSec, this.gear});
   final int? reps;
   final int? repsMax;
   final double? weightKg;
   final int kind;
   final int? sec;
   final double? km;
+  final int? cal; // machine calories
   final int? restSec;
   final String? gear;
 }
@@ -34,6 +35,7 @@ class PlanItem {
     this.loggingNote = '',
     this.sec,
     this.km,
+    this.cal,
     this.kind = 0,
   });
   final String name;
@@ -56,6 +58,7 @@ class PlanItem {
   final String loggingNote;
   final int? sec;
   final double? km;
+  final int? cal;
   final int kind;
 }
 
@@ -80,6 +83,7 @@ const _weightKeys = ['weight', 'weightkg', 'load', 'kg', 'peso', 'carga', 'lbs',
 const _restKeys = ['rest', 'restseconds', 'restsec', 'descanso', 'pause', 'riposo'];
 const _timeKeys = ['time', 'duration', 'seconds', 'sec', 'secs', 'tiempo', 'durationseconds'];
 const _distanceKeys = ['distance', 'km', 'distancekm', 'distancia'];
+const _calKeys = ['cal', 'cals', 'calories', 'calorias', 'kcal'];
 const _itemNameKeys = ['name', 'exercise', 'ejercicio', 'movement', 'exercisename', 'title', 'nombre'];
 
 const _weekdayNames = {
@@ -303,6 +307,7 @@ List<PlanSet> _planSets(Object? raw, bool lb) {
       kind: _kind(_value(s, ['type', 'kind', 'tipo', 'settype'])),
       sec: _seconds(_value(s, _timeKeys)),
       km: _double(_value(s, _distanceKeys)),
+      cal: _int(_value(s, _calKeys)),
       restSec: _seconds(_value(s, _restKeys)),
       gear: _string(_value(s, ['gear', 'band', 'bandlabel'])).isEmpty ? null : _string(_value(s, ['gear', 'band', 'bandlabel'])),
     ));
@@ -358,6 +363,7 @@ List<PlanItem> _items(Object? raw, bool lb) {
       },
       sec: _seconds(_value(entry, _timeKeys)),
       km: _double(_value(entry, _distanceKeys)),
+      cal: _int(_value(entry, _calKeys)),
       kind: _kind(_value(entry, ['type', 'kind', 'settype', 'tipo'])),
     ));
   }
@@ -376,6 +382,7 @@ List<PlanSet> _expanded(PlanItem item) {
           kind: p.kind,
           sec: p.sec ?? item.sec,
           km: p.km ?? item.km,
+          cal: p.cal ?? item.cal,
         ),
       for (var i = working; i < (item.sets ?? working); i++)
         PlanSet(
@@ -385,6 +392,7 @@ List<PlanSet> _expanded(PlanItem item) {
           kind: item.kind,
           sec: item.sec,
           km: item.km,
+          cal: item.cal,
         ),
     ];
   }
@@ -397,6 +405,7 @@ List<PlanSet> _expanded(PlanItem item) {
         kind: item.kind,
         sec: item.sec,
         km: item.km,
+        cal: item.cal,
       ),
   ];
 }
@@ -433,6 +442,7 @@ List<PlanItem> _mergeRepeats(List<PlanItem> items) {
       loggingNote: first.loggingNote.isEmpty ? item.loggingNote : first.loggingNote,
       sec: first.sec ?? item.sec,
       km: first.km ?? item.km,
+      cal: first.cal ?? item.cal,
       kind: first.kind,
     );
   }

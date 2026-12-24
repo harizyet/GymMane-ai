@@ -252,7 +252,7 @@ class ScanProgramme {
         final secs = _seconds(n);
         return PlanSet(sec: secs, restSec: 0);
       }
-      if (isCal) return const PlanSet(restSec: 0);
+      if (isCal) return PlanSet(cal: v, restSec: 0);
       return PlanSet(reps: v, restSec: 0);
     }
 

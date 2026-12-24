@@ -3,12 +3,13 @@ import 'workout.dart';
 /// The target of one planned set, frozen when the session starts.
 /// Unlike [SessionSet.reps] and [SessionSet.weight] it never changes while the user logs the real result.
 class SetTarget {
-  const SetTarget({this.reps, this.repsMax, this.weightKg, this.sec, this.km, this.kind = SetKind.normal, this.restSec, this.gear});
+  const SetTarget({this.reps, this.repsMax, this.weightKg, this.sec, this.km, this.cal, this.kind = SetKind.normal, this.restSec, this.gear});
   final int? reps;
   final int? repsMax;
   final double? weightKg;
   final int? sec;
   final double? km;
+  final int? cal;
   final SetKind kind;
 
   /// Planned rest after this set, when the plan gave one for this set alone.
@@ -17,7 +18,7 @@ class SetTarget {
   /// Planned equipment label, kept as written.
   final String? gear;
 
-  bool get isEmpty => reps == null && weightKg == null && sec == null && km == null && gear == null && restSec == null;
+  bool get isEmpty => reps == null && weightKg == null && sec == null && km == null && cal == null && gear == null && restSec == null;
 
   Map<String, dynamic> toJson() => {
         if (reps != null) 'r': reps,
@@ -25,6 +26,7 @@ class SetTarget {
         if (weightKg != null) 'w': weightKg,
         if (sec != null) 't': sec,
         if (km != null) 'km': km,
+        if (cal != null) 'cl': cal,
         if (kind != SetKind.normal) 'k': kind.index,
         if (restSec != null) 'rs': restSec,
         if (gear != null) 'ge': gear,
@@ -36,6 +38,7 @@ class SetTarget {
         weightKg: (j['w'] as num?)?.toDouble(),
         sec: (j['t'] as num?)?.toInt(),
         km: (j['km'] as num?)?.toDouble(),
+        cal: (j['cl'] as num?)?.toInt(),
         kind: setKindFrom(j['k']),
         restSec: (j['rs'] as num?)?.toInt(),
         gear: j['ge'] as String?,

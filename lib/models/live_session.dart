@@ -3,7 +3,7 @@ import 'workout.dart';
 
 class SessionSet {
   SessionSet(this.reps, this.weight, this.done,
-      {this.kind = SetKind.normal, this.rpe, this.sec, this.km, this.rest, this.note = '', this.repsR, this.goal, this.target, this.gear});
+      {this.kind = SetKind.normal, this.rpe, this.sec, this.km, this.cal, this.rest, this.note = '', this.repsR, this.goal, this.target, this.gear});
   int reps;
   int? repsR;
   String? goal;
@@ -22,6 +22,7 @@ class SessionSet {
   double? rpe;
   int? sec;
   double? km;
+  int? cal;
 
   bool get counts => kind != SetKind.warmup;
 
@@ -31,10 +32,10 @@ class SessionSet {
   }
 
   LoggedSet get logged => LoggedSet(weakReps, weight,
-      kind: kind, rpe: rpe, sec: sec, km: km, note: note.trim(), left: repsR == null ? null : reps, right: repsR);
+      kind: kind, rpe: rpe, sec: sec, km: km, cal: cal, note: note.trim(), left: repsR == null ? null : reps, right: repsR);
 
   SessionSet copy({bool done = false}) =>
-      SessionSet(reps, weight, done, kind: kind, rpe: rpe, sec: sec, km: km, repsR: repsR, goal: goal);
+      SessionSet(reps, weight, done, kind: kind, rpe: rpe, sec: sec, km: km, cal: cal, repsR: repsR, goal: goal);
 
   Map<String, dynamic> toJson() => {
         'r': reps,
@@ -49,6 +50,7 @@ class SessionSet {
         if (rpe != null) 'e': rpe,
         if (sec != null) 't': sec,
         if (km != null) 'km': km,
+        if (cal != null) 'cl': cal,
         if (rest != null) 'rs': rest,
         if (note.isNotEmpty) 'n': note,
       };
@@ -60,6 +62,7 @@ class SessionSet {
         rpe: (j['e'] as num?)?.toDouble(),
         sec: (j['t'] as num?)?.toInt(),
         km: (j['km'] as num?)?.toDouble(),
+        cal: (j['cl'] as num?)?.toInt(),
         rest: (j['rs'] as num?)?.toInt().clamp(0, 3600),
         note: j['n'] as String? ?? '',
         repsR: (j['rr'] as num?)?.toInt(),

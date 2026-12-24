@@ -338,6 +338,12 @@ mixin LibraryState on FitCore {
 
   bool isCardio(String id) => modeOf(id) == 'cardio';
 
+  /// Cardio machines that show calories, so they get a Cal column next to distance and time. Any other
+  /// cardio exercise gets it too once a set carries calories (a plan or a log that has them).
+  static const calorieMachines = {'cycling', 'assault-bike', 'elliptical', 'rowing', 'stair-climber', 'skierg'};
+
+
+
   bool isTimed(String id) => modeOf(id) == 'time';
 
   bool runsClock(String id) => modeOf(id).isNotEmpty;

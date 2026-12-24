@@ -33,6 +33,7 @@ import '../widgets/ui_kit.dart';
 import '../widgets/workout_notes.dart';
 import 'exercises_screen.dart';
 import 'tool_detail_screen.dart';
+import '../fork/fork_strings.dart';
 import 'session_photos.dart';
 import 'share_sheet.dart';
 import 'sticker_screen.dart';
@@ -1290,7 +1291,7 @@ class SessionScreen extends StatelessWidget {
         Expanded(flex: _prevFlex, child: label(t.previousCol)),
       ],
       for (final h in _headers(mode, repsOnly, sided, exId == null ? fit.units : fit.unitsFor(exId),
-          exId == null ? fit.distanceUnit : fit.distanceUnitFor(exId))) ...[
+          exId == null ? fit.distanceUnit : fit.distanceUnitFor(exId), exId != null && fit.showsCalories(exId))) ...[
         SizedBox(width: gap),
         Expanded(flex: _cellFlex, child: label(h)),
       ],
@@ -1518,7 +1519,7 @@ class SessionScreen extends StatelessWidget {
     final exId = fit.session!.exercises[exIdx].id;
     final sided = fit.sidedRepsIn(fit.session!.exercises[exIdx]);
     final count = switch (mode) {
-      'cardio' => 2,
+      'cardio' => fit.showsCalories(exId) ? 3 : 2,
       'time' => repsOnly ? 1 : 2,
       _ => (sided ? 2 : 1) + (repsOnly ? 0 : 1),
     };
@@ -1663,15 +1664,32 @@ class SessionScreen extends StatelessWidget {
             onSave: (v) => fit.setSessionDistanceShown(exIdx, j, v),
           ),
         );
+    Widget cal() => step(
+          gc,
+          '${st.cal ?? 0}',
+          () => fit.bumpSessionCal(exIdx, j, -5),
+          () => fit.bumpSessionCal(exIdx, j, 5),
+          24,
+          onEdit: (context) => _ruler(
+            context,
+            title: ForkStrings.calTitle,
+            value: (st.cal ?? 0).toDouble(),
+            max: 1000,
+            step: 1,
+            majorEvery: 10,
+            typeFirst: true,
+            onSave: (v) => fit.setSessionCal(exIdx, j, v.round()),
+          ),
+        );
     return switch (mode) {
-      'cardio' => [distance(), time()],
+      'cardio' => [distance(), time(), if (fit.showsCalories(exId)) cal()],
       'time' => [time(), if (!repsOnly) weight()],
       _ => sided ? [repsLeft(), repsRight(), if (!repsOnly) weight()] : [reps(), if (!repsOnly) weight()],
     };
   }
 
-  List<String> _headers(String mode, bool repsOnly, bool sided, String unit, String dist) => switch (mode) {
-        'cardio' => [t.distanceCol(dist.toUpperCase()), t.timeCol],
+  List<String> _headers(String mode, bool repsOnly, bool sided, String unit, String dist, [bool cal = false]) => switch (mode) {
+        'cardio' => [t.distanceCol(dist.toUpperCase()), t.timeCol, if (cal) ForkStrings.calCol],
         'time' => [sided ? t.timePerSideCol : t.timeCol, if (!repsOnly) t.weightCol(unit.toUpperCase())],
         _ => [
             if (sided) ...[t.repsLeftCol, t.repsRightCol] else t.repsCol,

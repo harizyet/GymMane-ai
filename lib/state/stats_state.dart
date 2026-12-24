@@ -1543,6 +1543,10 @@ mixin StatsState on FitCore, ToolsState, LibraryState, SettingsState, TimelineSt
     final sec = s.sec;
     final w = id == null ? weightValue(s.weight) : weightValueFor(id, s.weight);
     final d = id == null ? distanceLabel(km) : distanceLabelFor(id, km);
+    final cal = s.cal ?? 0;
+    if (cal > 0 && s.reps <= 0) {
+      return [if (km > 0) d, '$cal cal', if (sec != null) durationLabel(sec)].join(' · ');
+    }
     if (km > 0) return sec == null ? d : '$d · ${durationLabel(sec)}';
     if (sec != null && s.reps <= 0) {
       return s.weight > 0 ? '$w × ${durationLabel(sec)}' : durationLabel(sec);
@@ -2050,7 +2054,13 @@ mixin StatsState on FitCore, ToolsState, LibraryState, SettingsState, TimelineSt
 
   List<TrendKind> trendKindsFor(String id) {
     final mode = modeOf(id);
-    if (mode == 'cardio') return const [TrendKind.time, TrendKind.distance];
+    if (mode == 'cardio') {
+      return [
+        TrendKind.time,
+        TrendKind.distance,
+        if (exerciseHistory(id).any((h) => h.ex.sets.any((s) => (s.cal ?? 0) > 0))) TrendKind.calories,
+      ];
+    }
     if (mode == 'time') return const [TrendKind.time, TrendKind.sets];
     if (isRepsOnly(id)) return const [TrendKind.reps, TrendKind.volume, TrendKind.sets];
     return [if (!isAssisted(id)) TrendKind.oneRm, TrendKind.top, TrendKind.reps, TrendKind.volume, TrendKind.sets];
@@ -2075,12 +2085,14 @@ mixin StatsState on FitCore, ToolsState, LibraryState, SettingsState, TimelineSt
             ? sets.fold(0, (a, s) => a + (s.sec ?? 0)).toDouble()
             : sets.map((s) => s.sec ?? 0).reduce(math.max).toDouble(),
         TrendKind.distance => sets.fold(0.0, (a, s) => a + (s.km ?? 0)),
+        TrendKind.calories => sets.fold(0.0, (a, s) => a + (s.cal ?? 0)),
       };
       if (value > 0 || (assisted && kind == TrendKind.top)) out.add((date: h.date, value: value));
     }
     final summed = kind == TrendKind.volume ||
         kind == TrendKind.sets ||
         kind == TrendKind.distance ||
+        kind == TrendKind.calories ||
         (kind == TrendKind.time && cardio);
     return _oneADay(
         out,

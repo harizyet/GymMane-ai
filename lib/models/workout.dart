@@ -26,7 +26,7 @@ double Function(String id, double weight, DateTime day)? setLoad;
 
 class LoggedSet {
   LoggedSet(this.reps, this.weight,
-      {this.kind = SetKind.normal, this.rpe, this.sec, this.km, this.note = '', this.left, this.right});
+      {this.kind = SetKind.normal, this.rpe, this.sec, this.km, this.cal, this.note = '', this.left, this.right});
   final int reps;
   final int? left;
   final int? right;
@@ -36,6 +36,9 @@ class LoggedSet {
   final double? rpe;
   final int? sec;
   final double? km;
+
+  /// Calories shown by a machine (rower, ski erg, bike) for this set.
+  final int? cal;
 
   bool get counts => kind != SetKind.warmup;
   bool get sided => left != null && right != null;
@@ -57,6 +60,7 @@ class LoggedSet {
         if (rpe != null) 'e': rpe,
         if (sec != null) 't': sec,
         if (km != null) 'km': km,
+        if (cal != null) 'cl': cal,
         if (note.isNotEmpty) 'n': note,
       };
   factory LoggedSet.fromJson(Map<String, dynamic> j) => LoggedSet(
@@ -66,6 +70,7 @@ class LoggedSet {
         rpe: (j['e'] as num?)?.toDouble(),
         sec: (j['t'] as num?)?.toInt(),
         km: (j['km'] as num?)?.toDouble(),
+        cal: (j['cl'] as num?)?.toInt(),
         note: j['n'] as String? ?? '',
         left: (j['rl'] as num?)?.toInt(),
         right: (j['rr'] as num?)?.toInt(),
@@ -222,7 +227,7 @@ class BodyweightEntry {
 }
 
 class PlannedSet {
-  const PlannedSet({this.reps, this.repsMax, this.weightKg, this.kind = SetKind.normal, this.sec, this.km, this.restSec, this.gear});
+  const PlannedSet({this.reps, this.repsMax, this.weightKg, this.kind = SetKind.normal, this.sec, this.km, this.cal, this.restSec, this.gear});
   final int? reps;
   final int? repsMax;
 
@@ -231,6 +236,7 @@ class PlannedSet {
   final SetKind kind;
   final int? sec;
   final double? km;
+  final int? cal;
 
   /// Rest after this set in seconds. Overrides the exercise's rest; 0 means no break. Null means use the exercise's.
   final int? restSec;
@@ -246,6 +252,7 @@ class PlannedSet {
     SetKind? kind,
     int? sec,
     double? km,
+    int? cal,
     int? restSec,
     bool clearRest = false,
     String? gear,
@@ -259,6 +266,7 @@ class PlannedSet {
         kind: kind ?? this.kind,
         sec: sec ?? this.sec,
         km: km ?? this.km,
+        cal: cal ?? this.cal,
         restSec: clearRest ? null : (restSec ?? this.restSec),
         gear: clearGear ? null : (gear ?? this.gear),
       );
@@ -270,6 +278,7 @@ class PlannedSet {
         if (kind != SetKind.normal) 'k': kind.index,
         if (sec != null) 't': sec,
         if (km != null) 'km': km,
+        if (cal != null) 'cl': cal,
         if (restSec != null) 'rs': restSec,
         if (gear != null) 'ge': gear,
       };
@@ -280,6 +289,7 @@ class PlannedSet {
         kind: setKindFrom(j['k']),
         sec: (j['t'] as num?)?.toInt(),
         km: (j['km'] as num?)?.toDouble(),
+        cal: (j['cl'] as num?)?.toInt(),
         restSec: (j['rs'] as num?)?.toInt().clamp(0, 3600),
         gear: j['ge'] as String?,
       );
@@ -527,4 +537,4 @@ class MonthRecap {
   bool get empty => workouts == 0;
 }
 
-enum TrendKind { oneRm, top, reps, volume, sets, time, distance }
+enum TrendKind { oneRm, top, reps, volume, sets, time, distance, calories }

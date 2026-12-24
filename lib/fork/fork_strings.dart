@@ -47,6 +47,8 @@ class ForkStrings {
   static String get scanName => _es ? 'Nombre' : 'Name';
   static String get scanTerms => _es ? 'Abreviaturas por confirmar' : 'Abbreviations to confirm';
   static String get scanLevel => _es ? 'Nivel' : 'Level';
+  static String get calTitle => _es ? 'Calorías' : 'Calories';
+  static String get calCol => 'CAL';
   static String scanLevelName(String l) => _es ? const {'white': 'Blanco', 'grey': 'Gris', 'black': 'Negro'}[l]! : const {'white': 'White', 'grey': 'Grey', 'black': 'Black'}[l]!;
   static String get scanLevelHint => _es ? 'Los números 40/30/20 son por nivel; toca un ejercicio para el nivel que hiciste.' : 'Numbers like 40/30/20 are per level. Tap a level on an exercise for the one you actually did.';
   static String get scanConfirm => _es ? 'Confirmar' : 'Confirm';

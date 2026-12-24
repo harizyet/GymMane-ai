@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../fork/fork_strings.dart';
 
 import '../l10n/l10n.dart';
 import '../models/workout.dart';
@@ -122,6 +123,12 @@ List<TrendSeries> exerciseTrendSeries(String id) {
             unit: fit.distanceUnitFor(id),
             points: shown(fit.exerciseSeries(id, kind), (v) => fit.toDisplayKmFor(id, v)),
             format: (v) => fmt((v * 100).round() / 100),
+          ),
+        TrendKind.calories => TrendSeries(
+            name: ForkStrings.calTitle,
+            unit: 'cal',
+            points: fit.exerciseSeries(id, kind),
+            format: whole,
           ),
       },
   ];
