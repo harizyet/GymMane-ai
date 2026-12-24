@@ -17,11 +17,11 @@ class ScanItem {
     this.scheme,
     this.matchStatus = 'new',
     this.candidates = const [],
-    this.alternatives = const [],
+    List<ScanItem>? alternatives,
     this.parts = const [],
     this.mult,
     this.hasUnconfirmed = false,
-  }) {
+  }) : alternatives = alternatives ?? [] {
     // A new exercise keeps the gym's own wording until its abbreviations are confirmed.
     if ((matchStatus == 'new' || matchStatus == 'maybe') && hasUnconfirmed && nameRaw.isNotEmpty) name = nameRaw;
     final top = candidates.isEmpty ? null : candidates.first;
@@ -48,6 +48,10 @@ class ScanItem {
   final String matchStatus; // exact, likely, maybe, new
   final List<({String id, String name, double score})> candidates;
   final List<ScanItem> alternatives;
+
+  /// The hanging core family (toes to bar / toes to hips / knees to chest). The floor option is usually V-Up.
+  bool get isHangingCore => RegExp(r'toes to (bar|hips)|knees to chest|\b(ttb|tth|k2c)\b', caseSensitive: false).hasMatch(name);
+  bool get hasVUp => alternatives.any((a) => RegExp(r'v-?up', caseSensitive: false).hasMatch(a.name));
   final List<ScanItem> parts;
   final String? mult;
   final bool hasUnconfirmed;

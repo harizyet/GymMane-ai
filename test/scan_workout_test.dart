@@ -124,6 +124,17 @@ void main() {
     expect(squat.plan.every((x) => x.restSec == 0), isTrue);
   });
 
+  test('the hanging core family offers V-Up as a one-tap option that reaches the plan as a ladder step', () {
+    final p = programme('xmas');
+    final ttb = [for (final s in p.sections) ...s.items].firstWhere((i) => i.isHangingCore && !i.hasVUp);
+    expect(ttb.isHangingCore, isTrue);
+    final v = fit.matchExerciseByName('V-Up')!;
+    ttb.alternatives.add(ScanItem(raw: 'V-Up', name: v.name, nameRaw: 'V-Up', amount: ttb.chosenAmount, unit: ttb.unit, matchStatus: 'exact', candidates: [(id: v.id, name: v.name, score: 1.0)]));
+    expect(ttb.hasVUp, isTrue);
+    final item = p.toPlan(name: 'x').items.firstWhere((i) => i.name == ttb.name);
+    expect(item.ladder, contains(v.name));
+  });
+
   test('12 Days keeps the alternatives, the ladder flow and flags unclear amounts instead of guessing', () {
     final p = programme('xmas');
     final plan = p.toPlan(name: '12 Days');

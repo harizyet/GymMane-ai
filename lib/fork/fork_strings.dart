@@ -69,6 +69,7 @@ class ForkStrings {
   static String get scanEdit => _es ? 'Editar línea' : 'Edit line';
   static String get scanAmount => _es ? 'Cantidad' : 'Amount';
   static String scanNewCount(int n) => _es ? '$n ejercicios nuevos se añadirán a tu biblioteca' : '$n new exercise${n == 1 ? '' : 's'} will be added to your library';
+  static String get scanAddVUp => _es ? '+ V-Up como opción' : '+ V-Up as an option';
   static String get scanFind => _es ? 'Buscar en la biblioteca' : 'Find in library';
   static String get scanMuscle => _es ? 'Músculo' : 'Muscle';
   static String get scanGear => _es ? 'Equipo' : 'Equipment';

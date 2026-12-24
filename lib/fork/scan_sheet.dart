@@ -440,6 +440,30 @@ class _ScanWorkoutSheetState extends State<ScanWorkoutSheet> {
                       fontSize: 12,
                     ),
                 ]),
+              if (it.isHangingCore && !it.hasVUp)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Pill(
+                    label: ForkStrings.scanAddVUp,
+                    bg: gc.bgRaised2,
+                    fg: gc.textSecondary,
+                    onTap: () => setState(() {
+                      final v = fit.matchExerciseByName('V-Up');
+                      it.alternatives.add(ScanItem(
+                        raw: 'V-Up',
+                        name: v?.name ?? 'V-Up',
+                        nameRaw: 'V-Up',
+                        amount: it.chosenAmount,
+                        unit: it.unit,
+                        matchStatus: v == null ? 'new' : 'exact',
+                        candidates: v == null ? const [] : [(id: v.id, name: v.name, score: 1.0)],
+                      ));
+                    }),
+                    hPad: 10,
+                    vPad: 5,
+                    fontSize: 12,
+                  ),
+                ),
               if (it.hasOptions)
                 Padding(
                   padding: const EdgeInsets.only(top: 4, bottom: 2),
