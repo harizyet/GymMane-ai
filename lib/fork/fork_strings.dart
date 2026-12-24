@@ -91,6 +91,11 @@ class ForkStrings {
   static String aiPlace(String? name) => name == null
       ? (_es ? 'Sin lugar activo: solo peso corporal' : 'No active place: bodyweight only')
       : (_es ? 'Equipo de $name' : 'Equipment from $name');
+  static String get aiGoalLabel => _es ? 'Tu objetivo (opcional)' : 'Your goal (optional)';
+  static String get aiGoalHint => _es ? 'p. ej. Me preparo para HYROX dentro de 12 semanas' : 'e.g. I\'m training for HYROX in 12 weeks';
+  static String get aiGoalNote => _es ? 'Se guarda en este dispositivo y solo lo lee el modelo de tu red.' : 'Saved on this device and only read by the model on your network.';
+  static String aiWeeksOut(int w) => _es ? 'faltan $w semanas' : '$w weeks out';
+  static String aiBuiltFor(String s) => _es ? 'Hecho para: $s' : 'Built for: $s';
   static String get aiGenerate => _es ? 'Generar borrador' : 'Generate draft';
   static String get aiWorking => _es ? 'Generando… puede tardar un minuto' : 'Generating… this can take a minute';
   static String get aiReview => _es ? 'Revisar e importar' : 'Review and import';

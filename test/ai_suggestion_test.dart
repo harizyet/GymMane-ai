@@ -13,13 +13,16 @@ import 'package:gymmane/services/local_store.dart';
 import 'package:gymmane/services/server/transport.dart';
 import 'package:gymmane/state/fit_state.dart';
 import 'package:gymmane/theme/app_theme.dart';
+import 'package:gymmane/widgets/ui_kit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Reply _json(Object o) => Reply(200, Uint8List.fromList(utf8.encode(jsonEncode(o))), const {});
 
 List<dynamic> sentInventory = [];
+Map<String, dynamic> sentConstraints = {};
 
 PlannerClient _fake({bool acceptFails = false}) => PlannerClient(send: (m, p, {body, headers = const {}}) async {
+      if (body != null && p.endsWith('/drafts')) sentConstraints = jsonDecode(utf8.decode(body))['constraints'] as Map<String, dynamic>;
       if (body != null && p.endsWith('/drafts')) sentInventory = jsonDecode(utf8.decode(body))['constraints']['inventory'] as List;
       if (p.endsWith('/accept')) {
         if (acceptFails) return const Reply.failed();
@@ -28,9 +31,9 @@ PlannerClient _fake({bool acceptFails = false}) => PlannerClient(send: (m, p, {b
           {'name': 'Plank', 'sets': [{'sec': 30}]},
         ]}]}});
       }
-      return _json({'id': 'd1', 'state': 'ready', 'violations': [], 'preview': {'days': [
+      return _json({'id': 'd1', 'state': 'ready', 'violations': [], 'goal': {'event': 'HYROX', 'weeks': 12, 'phase': 'base'}, 'preview': {'days': [
         {'name': 'Day 1', 'estimate': {'total_s': 900}, 'exercises': [
-          {'name': 'Push-up', 'sets': [{'reps': 10}, {'reps': 10}]},
+          {'name': 'Push-up', 'rationale': 'Builds the pushing base for sled work', 'sets': [{'reps': 10}, {'reps': 10}]},
           {'name': 'Plank', 'sets': [{'sec': 30}]},
         ]}]}});
     });
@@ -53,8 +56,10 @@ void main() {
   });
 
   Future<void> host(WidgetTester tester, Widget Function(BuildContext) open) async {
-    await tester.binding.setSurfaceSize(const Size(400, 900));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+    if (tester.view.physicalSize.height < 1000) {
+      await tester.binding.setSurfaceSize(const Size(400, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+    }
     await tester.pumpWidget(MaterialApp(
       theme: AppTheme.dark,
       home: Scaffold(body: Builder(builder: open)),
@@ -75,6 +80,42 @@ void main() {
     showStartSheet(ctx, day: DateTime(2026, 1, 2));
     await tester.pumpAndSettle();
     expect(find.text(ForkStrings.aiSuggestion), findsNothing);
+  });
+
+  testWidgets('the goal is sent to the planner, remembered, and the draft says what it was built for', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    sentConstraints = {};
+    await tester.binding.setSurfaceSize(const Size(400, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await host(tester, (c) => TextButton(onPressed: () => showAiSuggestionSheet(c, client: _fake()), child: const Text('open')));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), "  I'm training for HYROX which is in 12 weeks ");
+    final pill = tester.widget<Pill>(find.ancestor(of: find.text(ForkStrings.aiGenerate), matching: find.byType(Pill)));
+    pill.onTap();
+    await tester.pumpAndSettle();
+    expect(sentConstraints['goal'], "I'm training for HYROX which is in 12 weeks");
+    expect(find.text(ForkStrings.aiBuiltFor('HYROX · 12 weeks out · base')), findsOneWidget);
+    expect(find.text('Builds the pushing base for sled work'), findsOneWidget);
+    expect((await SharedPreferences.getInstance()).getString('ai_goal'), "I'm training for HYROX which is in 12 weeks");
+    // reopening remembers it
+    Navigator.of(tester.element(find.byType(AiSuggestionSheet))).pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text("I'm training for HYROX which is in 12 weeks"), findsOneWidget);
+  });
+
+  test('no goal means no goal field, and a long one is cut to the planner limit', () async {
+    final seen = <Map<String, dynamic>>[];
+    final c = PlannerClient(send: (m, p, {body, headers = const {}}) async {
+      seen.add(jsonDecode(utf8.decode(body!))['constraints'] as Map<String, dynamic>);
+      return _json({'id': 'd', 'state': 'ready', 'violations': [], 'preview': {'days': []}});
+    });
+    await c.generate(minutes: 30, sessions: 1, place: null, goal: '   ');
+    await c.generate(minutes: 30, sessions: 1, place: null, goal: 'x' * 400);
+    expect(seen[0].containsKey('goal'), isFalse);
+    expect((seen[1]['goal'] as String).length, 300);
   });
 
   testWidgets('generate, then start: a routine is saved in the AI folder and the session runs', (tester) async {
