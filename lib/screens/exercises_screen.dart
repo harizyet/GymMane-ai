@@ -1219,7 +1219,7 @@ String filterLabel(String key) {
 List<String> _activeFilterKeys() => [
       if (fit.exKindFilter != null) 'kind:${fit.exKindFilter}',
       if (fit.exNoGearOnly) 'nogear',
-      if (fit.exEquipmentFilter != null) 'equip:${fit.exEquipmentFilter}',
+      for (final e in fit.exEquipmentSet) 'equip:$e',
       if (fit.exDifficultyFilter != null) 'level:${fit.exDifficultyFilter}',
       if (fit.exMineOnly) 'mine',
       if (fit.exInRoutinesOnly) 'routines',
@@ -1251,7 +1251,7 @@ void _unpin(BuildContext context, String key) {
 
 int get _sheetFilters =>
     (fit.activePlaceId.isEmpty ? 0 : 1) +
-    (fit.exEquipmentFilter == null && !fit.exNoGearOnly ? 0 : 1) +
+    (fit.exEquipmentSet.isEmpty && !fit.exNoGearOnly ? 0 : 1) +
     (fit.exDifficultyFilter == null ? 0 : 1) +
     (fit.exKindFilter == null ? 0 : 1) +
     (fit.exMineOnly ? 1 : 0) +
@@ -1310,7 +1310,7 @@ class _FilterSheet extends StatelessWidget {
         group(t.equipmentLabel, [
           _FilterChipData(t.noGearOnly, fit.exNoGearOnly, fit.toggleNoGearFilter, pin: 'nogear'),
           for (final e in kFilterEquipment)
-            _FilterChipData(t.equipment(e), fit.exEquipmentFilter == e, () => fit.setEquipmentFilter(e), pin: 'equip:$e'),
+            _FilterChipData(t.equipment(e), fit.exEquipmentSet.contains(e), () => fit.setEquipmentFilter(e), pin: 'equip:$e'),
         ]),
         group(t.levelFilter, [
           for (final d in kDifficulties)

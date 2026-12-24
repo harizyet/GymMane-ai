@@ -5,7 +5,15 @@ mixin LibraryState on FitCore {
   String? exMuscleFilter;
   String? exZoneFilter;
   String? exDifficultyFilter;
-  String? exEquipmentFilter;
+  /// Equipment filter, several categories allowed (any match). `exEquipmentFilter` is the
+  /// single-value view kept for older callers.
+  final Set<String> exEquipmentSet = {};
+  String? get exEquipmentFilter => exEquipmentSet.isEmpty ? null : exEquipmentSet.first;
+  set exEquipmentFilter(String? v) {
+    exEquipmentSet
+      ..clear()
+      ..addAll(v == null ? const <String>[] : [v]);
+  }
   String? exKindFilter;
   String? activeExerciseId;
   int _customSeq = 0;
@@ -116,7 +124,7 @@ mixin LibraryState on FitCore {
     exMuscleFilter = null;
     exZoneFilter = null;
     exDifficultyFilter = null;
-    exEquipmentFilter = null;
+    exEquipmentSet.clear();
     exKindFilter = null;
     exFavouritesOnly = false;
     exArchivedOnly = false;
@@ -166,7 +174,7 @@ mixin LibraryState on FitCore {
   }
 
   void setEquipmentFilter(String e) {
-    exEquipmentFilter = exEquipmentFilter == e ? null : e;
+    if (!exEquipmentSet.remove(e)) exEquipmentSet.add(e);
     notifyListeners();
   }
 
@@ -195,7 +203,7 @@ mixin LibraryState on FitCore {
       final zone = kBodyZones[exZoneFilter];
       if (zone != null && !zone.contains(ex.primary) && !ex.secondary.any(zone.contains)) return false;
       if (exDifficultyFilter != null && ex.difficulty != exDifficultyFilter) return false;
-      if (exEquipmentFilter != null && ex.equipment != exEquipmentFilter) return false;
+      if (exEquipmentSet.isNotEmpty && !exEquipmentSet.contains(ex.equipment)) return false;
       if (exKindFilter != null && kindOf(ex) != exKindFilter) return false;
       return true;
     }).toList();
