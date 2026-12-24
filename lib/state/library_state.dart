@@ -333,14 +333,20 @@ mixin LibraryState on FitCore {
     for (final e in customExercises) {
       if (e.id == id) return e.mode;
     }
-    return kExerciseModes[id] ?? '';
+    final builtIn = kExerciseModes[id];
+    if (builtIn != null) return builtIn;
+    // Class and race entries carry their own mode (e.g. the Concept2 BikeErg is cardio).
+    for (final e in kWorkoutCatalogue) {
+      if (e.id == id) return e.mode;
+    }
+    return '';
   }
 
   bool isCardio(String id) => modeOf(id) == 'cardio';
 
   /// Cardio machines that show calories, so they get a Cal column next to distance and time. Any other
   /// cardio exercise gets it too once a set carries calories (a plan or a log that has them).
-  static const calorieMachines = {'cycling', 'assault-bike', 'elliptical', 'rowing', 'stair-climber', 'skierg'};
+  static const calorieMachines = {'cycling', 'assault-bike', 'turf-bikeerg', 'elliptical', 'rowing', 'stair-climber', 'skierg'};
 
 
 

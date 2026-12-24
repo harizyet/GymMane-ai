@@ -28,6 +28,7 @@ const kTurfExercises = <Exercise>[
     equipment: 'Machine',
     difficulty: 'Beginner',
     kind: 'cardio',
+    mode: 'cardio',
     art: '',
     aliases: ['C2 Bike', 'C2 BikeErg', 'Bike Erg', 'BikeErg', 'Turf Engine C2 Bike'],
     steps: [

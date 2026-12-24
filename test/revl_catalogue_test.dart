@@ -23,7 +23,7 @@ void main() {
       'Sandbag to shoulder': 'turf-sandbag-to-shoulder',
       'C2 bike': 'turf-bikeerg',
       'OH plate lunge': 'turf-oh-plate-lunge',
-      "DB Farmer’s Carry": 'turf-db-farmer-carry',
+      'DB Farmer’s Carry': 'turf-db-farmer-carry',
       'C2 row': 'rowing',
       'Line-facing burpees': 'turf-line-facing-burpee',
       'Burpee': 'burpee',
