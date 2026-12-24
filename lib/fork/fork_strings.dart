@@ -67,6 +67,12 @@ class ForkStrings {
   static String get scanReread => _es ? 'Volver a leer' : 'Read again';
   static String get scanEdit => _es ? 'Editar línea' : 'Edit line';
   static String get scanAmount => _es ? 'Cantidad' : 'Amount';
+  static String scanNewCount(int n) => _es ? '$n ejercicios nuevos se añadirán a tu biblioteca' : '$n new exercise${n == 1 ? '' : 's'} will be added to your library';
+  static String get scanFind => _es ? 'Buscar en la biblioteca' : 'Find in library';
+  static String get scanMuscle => _es ? 'Músculo' : 'Muscle';
+  static String get scanGear => _es ? 'Equipo' : 'Equipment';
+  static String get scanType => _es ? 'Tipo' : 'Type';
+  static String scanTypeName(String m) => _es ? const {'reps': 'Repeticiones', 'time': 'Tiempo', 'cardio': 'Cardio'}[m]! : const {'reps': 'Reps', 'time': 'Timed', 'cardio': 'Cardio'}[m]!;
   static String get scanRemove => _es ? 'Quitar' : 'Remove';
   static String get scanDone => _es ? 'Listo' : 'Done';
   static String get scanEachSide => _es ? '¿Por lado?' : 'Each side?';

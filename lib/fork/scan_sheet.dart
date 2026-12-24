@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../catalog/exercise_catalog.dart';
+import '../models/exercise.dart';
 import '../models/workout.dart';
 import '../state/fit_state.dart';
 import '../theme/app_colors.dart';
@@ -101,6 +103,7 @@ class _ScanWorkoutSheetState extends State<ScanWorkoutSheet> {
         _busy = false;
         _result = r;
         r.programme.level = _level;
+        _relink(r.programme);
         _title.text = r.programme.title;
         _transcript.text = r.transcript;
         _pasting = false;
@@ -121,6 +124,51 @@ class _ScanWorkoutSheetState extends State<ScanWorkoutSheet> {
     await _run(() => _client.scanImage(shot.bytes, mime: shot.mime));
   }
 
+  /// An exercise created from an earlier class is already in the library: link it instead of listing it as new.
+  void _relink(ScanProgramme p) {
+    void walk(ScanItem i) {
+      if (i.chosenId == null && !i.isText && i.name.isNotEmpty) {
+        final found = fit.matchExerciseByName(i.name);
+        if (found != null && fit.isCustom(found.id)) i.chosenId = found.id;
+      }
+      i.alternatives.forEach(walk);
+    }
+
+    for (final s in p.sections) {
+      s.items.forEach(walk);
+    }
+  }
+
+  Future<Exercise?> _findInLibrary(String start) {
+    final q = TextEditingController(text: start);
+    return showDialog<Exercise>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(builder: (ctx, set) {
+        final gc = ctx.gc;
+        final text = q.text.trim().toLowerCase();
+        final hits = text.isEmpty
+            ? <Exercise>[]
+            : [for (final e in fit.allExercises) if (e.name.toLowerCase().contains(text)) e].take(12).toList();
+        return AlertDialog(
+          backgroundColor: gc.bgRaised,
+          title: Text(ForkStrings.scanFind, style: TextStyle(color: gc.text)),
+          content: SizedBox(
+            width: 360,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              TextField(controller: q, autofocus: true, onChanged: (_) => set(() {})),
+              const SizedBox(height: 8),
+              Flexible(
+                child: ListView(shrinkWrap: true, children: [
+                  for (final e in hits) ListTile(dense: true, title: Text(e.name, style: TextStyle(color: gc.text)), onTap: () => Navigator.pop(ctx, e)),
+                ]),
+              ),
+            ]),
+          ),
+        );
+      }),
+    );
+  }
+
   Future<void> _edit(ScanItem it) async {
     final name = TextEditingController(text: it.name);
     final amount = TextEditingController(text: it.amount ?? '');
@@ -137,6 +185,71 @@ class _ScanWorkoutSheetState extends State<ScanWorkoutSheet> {
               const SizedBox(height: 10),
               TextField(controller: name, decoration: InputDecoration(labelText: ForkStrings.scanName), onChanged: (_) => it.chosenId = null),
               TextField(controller: amount, decoration: InputDecoration(labelText: ForkStrings.scanAmount)),
+              const SizedBox(height: 10),
+              Pill(
+                label: ForkStrings.scanFind,
+                bg: gc.bgRaised2,
+                fg: gc.textSecondary,
+                onTap: () async {
+                  final e = await _findInLibrary(name.text);
+                  if (e != null) {
+                    set(() {
+                      it.chosenId = e.id;
+                      name.text = e.name;
+                    });
+                  }
+                },
+                hPad: 12,
+                vPad: 7,
+                fontSize: 12.5,
+              ),
+              if (it.chosenId == null) ...[
+                const SizedBox(height: 12),
+                Text(ForkStrings.scanType, style: TextStyle(color: gc.textSecondary, fontSize: 12, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 6),
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  for (final m in const ['reps', 'time', 'cardio'])
+                    Pill(
+                      label: ForkStrings.scanTypeName(m),
+                      bg: it.mode == m ? gc.ember : gc.bgRaised2,
+                      fg: it.mode == m ? gc.onEmber : gc.textSecondary,
+                      onTap: () => set(() => it.mode = m),
+                      hPad: 12,
+                      vPad: 6,
+                      fontSize: 12.5,
+                    ),
+                ]),
+                const SizedBox(height: 10),
+                Text(ForkStrings.scanMuscle, style: TextStyle(color: gc.textSecondary, fontSize: 12, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 6),
+                Wrap(spacing: 6, runSpacing: 6, children: [
+                  for (final m in kMuscles)
+                    Pill(
+                      label: m.label,
+                      bg: it.muscle == m.id ? gc.ember : gc.bgRaised2,
+                      fg: it.muscle == m.id ? gc.onEmber : gc.textSecondary,
+                      onTap: () => set(() => it.muscle = m.id),
+                      hPad: 10,
+                      vPad: 5,
+                      fontSize: 12,
+                    ),
+                ]),
+                const SizedBox(height: 10),
+                Text(ForkStrings.scanGear, style: TextStyle(color: gc.textSecondary, fontSize: 12, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 6),
+                Wrap(spacing: 6, runSpacing: 6, children: [
+                  for (final g in kEquipment)
+                    Pill(
+                      label: g,
+                      bg: it.equipment == g ? gc.ember : gc.bgRaised2,
+                      fg: it.equipment == g ? gc.onEmber : gc.textSecondary,
+                      onTap: () => set(() => it.equipment = g),
+                      hPad: 10,
+                      vPad: 5,
+                      fontSize: 12,
+                    ),
+                ]),
+              ],
               if (it.candidates.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 Wrap(spacing: 8, runSpacing: 8, children: [
@@ -362,6 +475,7 @@ class _ScanWorkoutSheetState extends State<ScanWorkoutSheet> {
       TextField(controller: _title, decoration: InputDecoration(labelText: ForkStrings.scanName)),
       const SizedBox(height: 6),
       Text('${p.itemCount} · ${ForkStrings.scanToCheck(p.toCheck)}', style: TextStyle(color: gc.textSecondary, fontSize: 12.5)),
+      if (p.newCount > 0) Text(ForkStrings.scanNewCount(p.newCount), style: TextStyle(color: gc.textTertiary, fontSize: 12)),
       if (p.hasLevels) ...[
         const SizedBox(height: 12),
         Text(ForkStrings.scanLevel, style: TextStyle(color: gc.textSecondary, fontSize: 12.5, fontWeight: FontWeight.w700)),

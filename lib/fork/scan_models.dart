@@ -47,6 +47,10 @@ class ScanItem {
   final bool hasUnconfirmed;
   bool get hasLevels => levels?.length == 3;
   bool get hasOptions => levels?.length == 2;
+  /// Details for an exercise that is not in the library yet. Null means guess from the name.
+  String? muscle;
+  String? equipment;
+  String? mode; // reps, time or cardio
   String? chosenId; // a catalogue exercise the owner (or an exact match) settled on
   bool removed = false;
 
@@ -209,6 +213,7 @@ class ScanProgramme {
       );
 
   int get itemCount => sections.fold(0, (n, s) => n + s.items.where((i) => !i.removed && !i.isText).length);
+  int get newCount => sections.fold(0, (n, s) => n + s.items.where((i) => !i.removed && i.isNew).length);
   int get toCheck => sections.fold(0, (n, s) => n + s.items.where((i) => i.needsCheck).length);
 
   /// One routine holding the whole programme in order, exactly as written. Class workouts are run by the
@@ -266,7 +271,7 @@ class ScanProgramme {
     }
     final cardio = isCal || isDist;
     final lower = it.name.toLowerCase();
-    final muscle = cardio || RegExp(r'squat|lunge|jump|run|burpee|box|bike|erg|ski|row|wall ball|thruster').hasMatch(lower)
+    final guessed = cardio || RegExp(r'squat|lunge|jump|run|burpee|box|bike|erg|ski|row|wall ball|thruster').hasMatch(lower)
         ? 'quads'
         : RegExp(r'press|clean|snatch|overhead|push').hasMatch(lower)
             ? 'shoulders'
@@ -275,6 +280,8 @@ class ScanProgramme {
                 : RegExp(r'hollow|v-up|sit|crunch|plank|toes|knees|bar').hasMatch(lower)
                     ? 'abdomen'
                     : 'quads';
+    final muscle = it.muscle ?? guessed;
+    final modeNow = it.mode == null ? (cardio ? 'cardio' : (isTime ? 'time' : '')) : (it.mode == 'reps' ? '' : it.mode!);
     return PlanItem(
       it.name,
       sets.length,
@@ -282,8 +289,8 @@ class ScanProgramme {
       plan: sets,
       loggingNote: note,
       muscle: muscle,
-      equipment: _equipment(lower),
-      mode: cardio ? 'cardio' : (isTime ? 'time' : ''),
+      equipment: it.equipment ?? _equipment(lower),
+      mode: modeNow,
       ladder: [for (final a in it.alternatives) a.name],
     );
   }
