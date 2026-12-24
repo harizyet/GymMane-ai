@@ -1,15 +1,24 @@
 // Class-specific catalogue overlay. Keep upstream and generated OwnGym records intact.
 import '../models/exercise.dart';
 import 'owngym_extras.dart';
+import 'turf_catalogue.dart';
+
+export 'turf_catalogue.dart' show kTurfExercises;
 
 const kRevlAliases = <String, List<String>>{
   'wQ2c4XD': ['BB RDL', 'Barbell RDL', 'BB Romanian Deadlift'],
   'worlds-greatest-stretch': ['Worlds Greatest Stretch', 'World’s Greatest Stretch'],
-  'assault-bike': ['Echo Bike', 'Rogue Echo Bike'],
+  'assault-bike': ['Echo Bike', 'Rogue Echo Bike', 'Assault Bike', 'Turf Engine Assault Bike'],
   'hollow-body-hold': ['Hollow Hold'],
   'cossack-squat': ['Alternating Cossack Squat', 'Alt Cossack Squat'],
   'burpee': ['Synchro Burpee', 'Synchronised Burpees'],
-  'outdoor-run': ['Team Run', 'Pair Run', 'Partner Run'],
+  'outdoor-run': ['Team Run', 'Pair Run', 'Partner Run', 'HYROX Run', 'Turf Engine Run'],
+  'skierg': ['SkiErg', 'HYROX SkiErg', 'HYROX Ski Erg', 'C2 Ski', 'C2 SkiErg', 'Turf Engine C2 Ski'],
+  'rowing': ['RowErg', 'Row Erg', 'HYROX Rowing', 'HYROX RowErg', 'C2 Row', 'C2 RowErg', 'Turf Engine C2 Row'],
+  'og-sled-push': ['HYROX Sled Push'],
+  'kettlebell-farmer-carry': [
+    'Farmers Carry', 'HYROX Farmers Carry', 'HYROX Kettlebell Farmers Carry',
+  ],
   'uWpxD4v': ['Hanging Knees to Chest', 'Strict Hanging Knees to Chest'],
 };
 
@@ -132,7 +141,7 @@ const kRevlExercises = <Exercise>[
       'Drive up explosively, extending hips and knees, and throw the ball in one smooth motion to the target line on the wall.',
       'Catch it with arms ready to give, and let the catch flow straight into the next squat. Aim at the same spot each rep.',
     ],
-    aliases: ['Wall Balls', 'Wall Ball Shot', 'Partnered Wall Balls', 'Partner Wall Balls'],
+    aliases: ['Wall Balls', 'Wall Ball Shot', 'Partnered Wall Balls', 'Partner Wall Balls', 'HYROX Wall Ball', 'HYROX Wall Balls'],
     art: '',
   ),
   Exercise(
@@ -308,6 +317,7 @@ const kRevlExercises = <Exercise>[
   Exercise(
     id: 'revl-box-step-over',
     name: 'Box Step Over',
+    aliases: ['Box Step Overs', 'Turf Engine Box Step Over'],
     primary: 'quads',
     secondary: ['glutes', 'calves'],
     equipment: 'Other',
@@ -318,12 +328,14 @@ const kRevlExercises = <Exercise>[
       'Step onto the box one foot at a time, so both feet touch the top.',
       'Step down the far side one foot at a time and stand free.',
       'Turn and repeat, or continue as the board says. No jumping in this version.',
+      'For Turf ENGINE, get both feet on top together before crossing.',
     ],
     art: '',
   ),
   Exercise(
     id: 'revl-box-jump-over',
     name: 'Box Jump Over',
+    aliases: ['Box Jump Overs', 'Turf Engine Box Jump Over'],
     primary: 'quads',
     secondary: ['glutes', 'calves'],
     equipment: 'Other',
@@ -334,6 +346,7 @@ const kRevlExercises = <Exercise>[
       'Take off with both feet together and jump over, your whole body passing over the box.',
       'You may land on the box on the way over, but if you touch it with your feet it must be with both feet.',
       'Finish standing free on the other side, then go into the next rep.',
+      'For Turf ENGINE, get both feet on top together before crossing.',
     ],
     art: '',
   ),
@@ -477,7 +490,7 @@ const kRevlExercises = <Exercise>[
       'Pull the elbow high and punch the dumbbell overhead in one lift without stopping at the shoulder.',
       'Lock out overhead, lower under control, and alternate hands each rep.',
     ],
-    aliases: ['Alternating DB Snatch', 'Alt DB Snatch'],
+    aliases: ['Alternating DB Snatch', 'Alt DB Snatch', 'Turf Engine Alt DB Snatch'],
     art: '',
   ),
   Exercise(
@@ -740,10 +753,68 @@ const kRevlProvenance = <String, RevlProvenance>{
 
 RevlProvenance revlProvenance(String id) => kRevlProvenance[id] ?? RevlProvenance.synthesised;
 
+// Race illustrations are bundled separately from the REVL media manifest.
+// https://hyrox.com/the-fitness-race/
+const kHyroxExercises = <Exercise>[
+  Exercise(
+    id: 'hyrox-sled-pull',
+    name: 'Sled Pull',
+    primary: 'back',
+    secondary: ['forearm', 'biceps', 'glutes', 'hamstrings'],
+    equipment: 'Other',
+    difficulty: 'Intermediate',
+    kind: 'strength',
+    steps: [
+      'Face the sled with the rope extended and your feet inside the pulling area.',
+      'Brace your trunk, bend your knees slightly and stay on your feet.',
+      'Pull the rope hand over hand, keeping loose rope clear of your feet.',
+      'Draw the entire sled past the line before changing ends.',
+    ],
+    aliases: ['HYROX Sled Pull', 'Rope Sled Pull', 'Sled Rope Pull'],
+    art: '',
+  ),
+  Exercise(
+    id: 'hyrox-burpee-broad-jump',
+    name: 'Burpee Broad Jump',
+    primary: 'quads',
+    secondary: ['glutes', 'chest', 'calves'],
+    equipment: 'Bodyweight',
+    difficulty: 'Intermediate',
+    kind: 'calisthenics',
+    steps: [
+      'Place your hands on the floor and lower your chest to the ground.',
+      'Push up and bring your feet back under you, keeping them behind your hands.',
+      'Jump forward from both feet and land on both feet with soft knees.',
+      'Start the next burpee where you landed without taking an extra step.',
+    ],
+    aliases: ['Burpee Broad Jumps', 'BBJ', 'BBJs', 'HYROX Burpee Broad Jump', 'HYROX Burpee Broad Jumps'],
+    art: '',
+  ),
+  Exercise(
+    id: 'hyrox-sandbag-lunge',
+    name: 'Sandbag Walking Lunge',
+    primary: 'quads',
+    secondary: ['glutes', 'hamstrings', 'abdomen'],
+    equipment: 'Other',
+    difficulty: 'Intermediate',
+    kind: 'strength',
+    steps: [
+      'Stand tall with the sandbag supported across both shoulders.',
+      'Step forward and lower the rear knee gently to the floor.',
+      'Stand fully, extending your hips and knees while keeping the bag in place.',
+      'Continue forward, alternating the lead leg on every step.',
+    ],
+    aliases: ['Sandbag Lunge', 'Sandbag Lunges', 'Sandbag Walking Lunges', 'HYROX Sandbag Lunge', 'HYROX Sandbag Lunges'],
+    art: '',
+  ),
+];
+
 final kWorkoutCatalogue = <Exercise>[
   for (final e in kBuiltInExercises)
     if (kRevlAliases[e.id] case final extra?) e.copyWith(aliases: {...e.aliases, ...extra}.toList()) else e,
   ...kRevlExercises,
+  ...kHyroxExercises,
+  ...kTurfExercises,
 ];
 
 // Preserve separators for alternatives. Never fuzzy-match a different implement.
@@ -756,7 +827,8 @@ String _classKey(String name) => name
 
 final _classNames = <String, Exercise>{
   for (final e in kWorkoutCatalogue)
-    if (kRevlAliases.containsKey(e.id) || e.id.startsWith('revl-'))
+    if (kRevlAliases.containsKey(e.id) || e.id.startsWith('revl-') ||
+        e.id.startsWith('hyrox-') || e.id.startsWith('turf-'))
       for (final n in [e.name, ...e.aliases]) _classKey(n): e,
 };
 
@@ -770,6 +842,9 @@ const _options = <String, List<String>>{
   'strict toes to bar/knees to chest': ['revl-strict-ttb', 'uWpxD4v'],
   'knees to chest': ['uWpxD4v'],
   'burpee pull up/bar touch': ['revl-burpee-pull-up', 'revl-burpee-bar-touch'],
+  'box jump/step overs': ['revl-box-jump-over', 'revl-box-step-over'],
+  'box jump/step over': ['revl-box-jump-over', 'revl-box-step-over'],
+  'box jump overs/step overs': ['revl-box-jump-over', 'revl-box-step-over'],
   'box jump over/step over': ['revl-box-jump-over', 'revl-box-step-over'],
   'alternating dumbbell/kettlebell hang clean': ['revl-db-alt-hang-clean', 'revl-kb-alt-hang-clean'],
   'single arm dumbbell overhead forward/walking lunge': ['revl-oh-forward-lunge', 'revl-oh-walking-lunge'],

@@ -37,7 +37,7 @@ void main() {
     await Store.instance.init();
     fit.resetAllData();
     fit.clearExFilters();
-    expect(fit.allExercises.length, kExercises.length + kOwnGymExtras.length + kRevlExercises.length);
+    expect(fit.allExercises.length, kExercises.length + kOwnGymExtras.length + kRevlExercises.length + kHyroxExercises.length + kTurfExercises.length);
     expect(fit.exerciseById('og-landmine-rotation'), isNull, reason: 'aliased to GymMane landmine-rotation');
     expect(fit.exerciseById('og-box-jump')?.name, 'Box Jump');
     expect(fit.exerciseById('SpYC0Kp')?.name, 'Dumbbell Bench Press', reason: 'GymMane exercises unchanged');

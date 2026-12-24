@@ -27,7 +27,7 @@ void main() {
     ];
     File(out).writeAsStringSync(const JsonEncoder.withIndent(' ').convert({
       'schema': 1,
-      'source': 'GymMane built-in catalogue plus OwnGym and REVL additions',
+      'source': 'GymMane built-in catalogue plus OwnGym, REVL, HYROX and Turf ENGINE additions',
       'count': rows.length,
       'exercises': rows,
     }));

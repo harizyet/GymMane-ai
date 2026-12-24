@@ -26,6 +26,20 @@ class ExerciseTags {
     return out;
   }
 
+  // Tag the actual stations by stable ID, including shared catalogue entries.
+  static const _sharedRaceIds = {'outdoor-run', 'skierg', 'rowing'};
+  static const _hyrox = {
+    ..._sharedRaceIds,
+    'og-sled-push', 'hyrox-sled-pull', 'hyrox-burpee-broad-jump',
+    'kettlebell-farmer-carry', 'hyrox-sandbag-lunge', 'revl-wall-ball',
+  };
+  static const _turfEngine = {
+    ..._sharedRaceIds,
+    'turf-sandbag-to-shoulder', 'revl-box-step-over', 'revl-box-jump-over',
+    'turf-bikeerg', 'turf-oh-plate-lunge', 'turf-db-farmer-carry',
+    'turf-line-facing-burpee', 'revl-alt-db-snatch', 'assault-bike',
+  };
+
   static const _families = <String, String>{
     'dead-ball': r'dead ?ball',
     'burpee': r'burpee|devil',
@@ -49,6 +63,8 @@ class ExerciseTags {
       if (e.kind.isNotEmpty) clean(e.kind),
       if (e.equipment.isNotEmpty && e.equipment != 'Other') clean(e.equipment),
       if (e.primary.isNotEmpty) clean(e.primary),
+      if (_hyrox.contains(e.id)) 'hyrox',
+      if (_turfEngine.contains(e.id)) 'turf-engine',
       if (e.id.startsWith('revl-')) ...['revl', 'class'],
     };
     final hay = '${e.name} ${e.aliases.join(' ')}';

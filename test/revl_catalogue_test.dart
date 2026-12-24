@@ -16,13 +16,53 @@ ScanItem scan(String name) => ScanItem.fromJson({
 });
 
 void main() {
+  test('ENGINE Singapore keeps different implements and standards distinct', () {
+    const labels = {
+      'Turf Engine Run': 'outdoor-run',
+      'C2 ski': 'skierg',
+      'Sandbag to shoulder': 'turf-sandbag-to-shoulder',
+      'C2 bike': 'turf-bikeerg',
+      'OH plate lunge': 'turf-oh-plate-lunge',
+      "DB Farmer’s Carry": 'turf-db-farmer-carry',
+      'C2 row': 'rowing',
+      'Line-facing burpees': 'turf-line-facing-burpee',
+      'Burpee': 'burpee',
+      'Alt Db snatch': 'revl-alt-db-snatch',
+      'Assault bike': 'assault-bike',
+    };
+    for (final entry in labels.entries) {
+      expect(scan(entry.key).chosenId, entry.value, reason: entry.key);
+    }
+    final box = scan('Box jump / step overs');
+    expect(box.chosenId, isNull);
+    expect(box.candidates.map((e) => e.id), ['revl-box-jump-over', 'revl-box-step-over']);
+  });
+
+  test('HYROX station names share history with existing exercises', () {
+    const labels = {
+      'HYROX Run': 'outdoor-run',
+      'HYROX SkiErg': 'skierg',
+      'HYROX Sled Push': 'og-sled-push',
+      'HYROX Sled Pull': 'hyrox-sled-pull',
+      'BBJ': 'hyrox-burpee-broad-jump',
+      'RowErg': 'rowing',
+      "HYROX Farmer's Carry": 'kettlebell-farmer-carry',
+      'Sandbag Lunges': 'hyrox-sandbag-lunge',
+      'HYROX Wall Balls': 'revl-wall-ball',
+    };
+    for (final entry in labels.entries) {
+      expect(scan(entry.key).chosenId, entry.value, reason: entry.key);
+    }
+    expect(revlScanMatch('BBJ', uncertain: true)?['status'], 'maybe');
+  });
+
   test('REVL overlay keeps native ids unique and all alias targets present', () {
     final ids = kWorkoutCatalogue.map((e) => e.id).toSet();
-    expect(ids.length, kBuiltInExercises.length + kRevlExercises.length);
+    expect(ids.length, kBuiltInExercises.length + kRevlExercises.length + kHyroxExercises.length + kTurfExercises.length);
     expect(kWorkoutCatalogue.map((e) => e.name.toLowerCase()).toSet().length, ids.length);
     expect(ids, containsAll(kRevlAliases.keys));
     final muscles = kMuscles.map((m) => m.id).toSet();
-    for (final e in kRevlExercises) {
+    for (final e in [...kRevlExercises, ...kHyroxExercises, ...kTurfExercises]) {
       expect(muscles, containsAll([e.primary, ...e.secondary]));
       expect(e.steps, isNotEmpty);
       for (final label in [e.name, ...e.aliases]) {

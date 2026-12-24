@@ -3,6 +3,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymmane/fork/owngym.dart';
 import 'package:gymmane/fork/owngym_player.dart';
@@ -37,6 +38,27 @@ void main() {
     og.resetForTest();
     r.resetForTest();
     expect(r.has('revl-wall-ball'), isFalse, reason: 'no manifest means the normal art');
+  });
+
+  test('bundled race guides load without a server and coexist with hosted guides', () async {
+    final r = RevlDemos.instance..resetForTest();
+    addTearDown(r.resetForTest);
+    await r.ensureLoaded();
+    final ids = {'og-sled-push', for (final e in [...kHyroxExercises, ...kTurfExercises]) e.id};
+    expect(r.count, ids.length);
+    r.setManifestForTest({'items': {'revl-wall-ball': <String, dynamic>{}}});
+    expect(r.count, ids.length + 1);
+    for (final id in ids) {
+      expect(r.has(id), isTrue, reason: id);
+      final paths = r.framePaths(id);
+      expect(paths, hasLength(4));
+      expect(r.phases(id), hasLength(paths.length));
+      expect(r.note(id), isNotEmpty);
+      for (final path in paths) {
+        final frames = await decodeFrames((await rootBundle.load(path)).buffer.asUint8List());
+        expect(frames, isNotNull, reason: path);
+      }
+    }
   });
 
   final dir = Platform.environment['REVL_FILES'];

@@ -1,0 +1,96 @@
+import '../models/exercise.dart';
+
+// Singapore ENGINE, October 2026. Keep division-specific loads out of the
+// movement library. https://circle21.app/turf-games-singapore-engine-2026/workouts
+const kTurfExercises = <Exercise>[
+  Exercise(
+    id: 'turf-sandbag-to-shoulder',
+    name: 'Sandbag to Shoulder',
+    primary: 'glutes',
+    secondary: ['hamstrings', 'back', 'abdomen'],
+    equipment: 'Other',
+    difficulty: 'Intermediate',
+    kind: 'strength',
+    art: '',
+    aliases: ['Sandbag Ground to Shoulder', 'Turf Engine Sandbag to Shoulder'],
+    steps: [
+      'Start with the sandbag on the floor and stay on the platform.',
+      'Lift the bag close to your body and settle it on top of one shoulder.',
+      'Stand fully upright and extend your free arm horizontally to show control.',
+      'Return the bag itself to the floor before starting another rep.',
+    ],
+  ),
+  Exercise(
+    id: 'turf-bikeerg',
+    name: 'Concept2 BikeErg',
+    primary: 'quads',
+    secondary: ['calves', 'glutes'],
+    equipment: 'Machine',
+    difficulty: 'Beginner',
+    kind: 'cardio',
+    art: '',
+    aliases: ['C2 Bike', 'C2 BikeErg', 'Bike Erg', 'BikeErg', 'Turf Engine C2 Bike'],
+    steps: [
+      'Adjust the saddle so the knee stays slightly bent at the bottom of each stroke.',
+      'Rest your hands on the fixed bars and pedal at a sustainable cadence.',
+      'Check the monitor for the full prescribed distance before dismounting.',
+    ],
+  ),
+  Exercise(
+    id: 'turf-oh-plate-lunge',
+    name: 'Overhead Plate Walking Lunge',
+    primary: 'quads',
+    secondary: ['glutes', 'shoulders', 'abdomen'],
+    equipment: 'Other',
+    difficulty: 'Intermediate',
+    kind: 'strength',
+    art: '',
+    aliases: [
+      'OH Plate Lunge', 'OH Plate Lunges', 'Overhead Plate Lunge',
+      'Overhead Plate Lunges', 'Plate Overhead Walking Lunge', 'Turf Engine OH Plate Lunge',
+    ],
+    steps: [
+      'Start behind the line holding a plate overhead with both hands.',
+      'Lunge forward until your back knee gently touches the floor.',
+      'Straighten both legs and hips fully before advancing again.',
+      'Keep the plate clear of your head while moving. Stop before lowering it to rest.',
+      'Finish with your front foot completely beyond the line.',
+    ],
+  ),
+  Exercise(
+    id: 'turf-db-farmer-carry',
+    name: 'Dumbbell Farmer Carry',
+    primary: 'forearm',
+    secondary: ['trapezius', 'abdomen'],
+    equipment: 'Dumbbell',
+    difficulty: 'Beginner',
+    kind: 'strength',
+    art: '',
+    aliases: [
+      'DB Farmers Carry', 'DB Farmer Carry', 'Dumbbell Farmers Carry',
+      'Dumbbell Farmers Walk', 'DB Farmers Walk', 'Turf Engine DB Farmers Carry',
+    ],
+    steps: [
+      'Stand upright with one dumbbell in each hand at your sides.',
+      'Walk the marked route with a steady trunk and the weights close to your sides.',
+      'Set the dumbbells down under control for breaks and return them after the carry.',
+    ],
+  ),
+  Exercise(
+    id: 'turf-line-facing-burpee',
+    name: 'Line Facing Burpee',
+    primary: 'quads',
+    secondary: ['chest', 'glutes', 'shoulders'],
+    equipment: 'Bodyweight',
+    difficulty: 'Intermediate',
+    kind: 'calisthenics',
+    art: '',
+    aliases: ['Line Facing Burpees', 'Turf Engine Burpees', 'Turf Engine Line Facing Burpee'],
+    steps: [
+      'Face the line and plant both hands on your side of it.',
+      'Lower until your chest and hips touch the floor together.',
+      'Step or jump back to your feet and cross the line by stepping or jumping.',
+      'Cross even on the last rep. Turn to face the line for each repeat.',
+    ],
+  ),
+];

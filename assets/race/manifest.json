@@ -1,0 +1,167 @@
+{
+  "source": "AI illustrations for review • Singapore ENGINE 2026 and HYROX",
+  "exercises": [
+    {
+      "id": "turf-sandbag-to-shoulder",
+      "name": "Sandbag to Shoulder",
+      "frames": [
+        "frames/turf-sandbag-to-shoulder-1.webp",
+        "frames/turf-sandbag-to-shoulder-2.webp",
+        "frames/turf-sandbag-to-shoulder-3.webp",
+        "frames/turf-sandbag-to-shoulder-4.webp"
+      ],
+      "phases": [
+        "Grip the bag",
+        "Lift to lap",
+        "Draw to chest",
+        "Show control"
+      ],
+      "note": "Stand fully upright with the bag on top of one shoulder and the free arm horizontal. Return the bag to the floor.",
+      "art": "illustrated"
+    },
+    {
+      "id": "turf-bikeerg",
+      "name": "Concept2 BikeErg",
+      "frames": [
+        "frames/turf-bikeerg-1.webp",
+        "frames/turf-bikeerg-2.webp",
+        "frames/turf-bikeerg-3.webp",
+        "frames/turf-bikeerg-4.webp"
+      ],
+      "phases": [
+        "Top of stroke",
+        "Drive forward",
+        "Press down",
+        "Recover"
+      ],
+      "note": "Keep the handlebars steady. Track the distance on the monitor.",
+      "art": "illustrated"
+    },
+    {
+      "id": "turf-oh-plate-lunge",
+      "name": "Overhead Plate Walking Lunge",
+      "frames": [
+        "frames/turf-oh-plate-lunge-1.webp",
+        "frames/turf-oh-plate-lunge-2.webp",
+        "frames/turf-oh-plate-lunge-3.webp",
+        "frames/turf-oh-plate-lunge-4.webp"
+      ],
+      "phases": [
+        "Plate high",
+        "Step forward",
+        "Lower rear knee",
+        "Stand tall"
+      ],
+      "note": "Keep the plate clear of your head while moving. Fully extend the legs and hips before advancing.",
+      "art": "illustrated"
+    },
+    {
+      "id": "turf-db-farmer-carry",
+      "name": "Dumbbell Farmer Carry",
+      "frames": [
+        "frames/turf-db-farmer-carry-1.webp",
+        "frames/turf-db-farmer-carry-2.webp",
+        "frames/turf-db-farmer-carry-3.webp",
+        "frames/turf-db-farmer-carry-4.webp"
+      ],
+      "phases": [
+        "Grip both weights",
+        "Stand tall",
+        "Walk forward",
+        "Continue walking"
+      ],
+      "note": "Carry one dumbbell on each side. Lower both under control for breaks.",
+      "art": "illustrated"
+    },
+    {
+      "id": "turf-line-facing-burpee",
+      "name": "Line Facing Burpee",
+      "frames": [
+        "frames/turf-line-facing-burpee-1.webp",
+        "frames/turf-line-facing-burpee-2.webp",
+        "frames/turf-line-facing-burpee-3.webp",
+        "frames/turf-line-facing-burpee-4.webp"
+      ],
+      "phases": [
+        "Hands behind line",
+        "Chest and hips down",
+        "Bring feet in",
+        "Cross the line"
+      ],
+      "note": "Step or jump across, including on the last rep. Turn to face the line before repeating.",
+      "art": "illustrated"
+    },
+    {
+      "id": "hyrox-sled-pull",
+      "name": "Sled Pull",
+      "frames": [
+        "frames/hyrox-sled-pull-1.webp",
+        "frames/hyrox-sled-pull-2.webp",
+        "frames/hyrox-sled-pull-3.webp",
+        "frames/hyrox-sled-pull-4.webp"
+      ],
+      "phases": [
+        "Take up slack",
+        "Pull to torso",
+        "Reach and regrip",
+        "Draw sled in"
+      ],
+      "note": "Stay standing and keep loose rope clear of your feet. Pull the entire sled past the line.",
+      "art": "illustrated"
+    },
+    {
+      "id": "hyrox-burpee-broad-jump",
+      "name": "Burpee Broad Jump",
+      "frames": [
+        "frames/hyrox-burpee-broad-jump-1.webp",
+        "frames/hyrox-burpee-broad-jump-2.webp",
+        "frames/hyrox-burpee-broad-jump-3.webp",
+        "frames/hyrox-burpee-broad-jump-4.webp"
+      ],
+      "phases": [
+        "Chest down",
+        "Load the jump",
+        "Jump forward",
+        "Land on two feet"
+      ],
+      "note": "Take off and land with both feet together. Start the next burpee where you land.",
+      "art": "illustrated"
+    },
+    {
+      "id": "hyrox-sandbag-lunge",
+      "name": "Sandbag Walking Lunge",
+      "frames": [
+        "frames/hyrox-sandbag-lunge-1.webp",
+        "frames/hyrox-sandbag-lunge-2.webp",
+        "frames/hyrox-sandbag-lunge-3.webp",
+        "frames/hyrox-sandbag-lunge-4.webp"
+      ],
+      "phases": [
+        "Support the bag",
+        "First lunge",
+        "Rise fully",
+        "Alternate legs"
+      ],
+      "note": "Keep the bag across both shoulders. Touch the rear knee down gently and extend fully between steps.",
+      "art": "illustrated"
+    },
+    {
+      "id": "og-sled-push",
+      "name": "Sled Push",
+      "frames": [
+        "frames/og-sled-push-1.webp",
+        "frames/og-sled-push-2.webp",
+        "frames/og-sled-push-3.webp",
+        "frames/og-sled-push-4.webp"
+      ],
+      "phases": [
+        "Grip uprights",
+        "Lean in",
+        "Drive knee",
+        "Push forward"
+      ],
+      "note": "Maintain a braced torso and use short steps. Keep pushing until the whole sled crosses the line.",
+      "art": "illustrated"
+    }
+  ]
+}

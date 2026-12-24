@@ -9,6 +9,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('race tags include shared stations and distinguish carry implements', () {
+    Set<String> ids(String q) => kWorkoutCatalogue.where(exerciseSearch(q)).map((e) => e.id).toSet();
+    expect(ids('#hyrox'), hasLength(9));
+    expect(ids('#turf-engine'), hasLength(12));
+    expect(ids('#hyrox #turf-engine'), {'outdoor-run', 'skierg', 'rowing'});
+    expect(ids('#hyrox #carry'), {'kettlebell-farmer-carry'});
+    expect(ids('#turf-engine #carry'), {'turf-db-farmer-carry'});
+    expect(ids('#hyrox #revl'), {'revl-wall-ball'});
+  });
+
   test('tags are cleaned, parsed and de-duplicated', () {
     expect(ExerciseTags.clean('  #Dead Ball! '), 'dead-ball');
     expect(ExerciseTags.parse('REVL, #Tuesday; revl\nFriday Class'), ['revl', 'tuesday', 'friday-class']);

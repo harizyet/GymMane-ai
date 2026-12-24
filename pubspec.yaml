@@ -54,6 +54,8 @@ flutter:
   generate: true
 
   assets:
+    - assets/race/manifest.json
+    - assets/race/frames/
     - assets/img/
     - assets/art/
     - assets/audio/

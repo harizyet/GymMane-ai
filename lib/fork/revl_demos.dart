@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 import '../theme/app_colors.dart';
 import 'fork_strings.dart';
@@ -9,9 +11,7 @@ import 'media_fetch.dart';
 import 'owngym.dart';
 import 'owngym_player.dart';
 
-/// Demonstrations for the REVL movements that neither GymMane nor OwnGym cover: a few illustrated
-/// phases per movement, stepped through like a short slideshow. The files sit beside the OwnGym ones
-/// (`owngym/revl/`), so they use the same host and sign-in. Without the manifest every lookup misses.
+/// Shared player for hosted REVL guides and bundled race illustrations.
 class RevlDemos {
   RevlDemos._();
   static final RevlDemos instance = RevlDemos._();
@@ -19,6 +19,8 @@ class RevlDemos {
   static const base = '${OwnGym.base}/revl';
   final ValueNotifier<int> revision = ValueNotifier(0);
   Map<String, Map<String, dynamic>> _items = const {};
+  static const _raceBase = 'assets/race';
+  Map<String, Map<String, dynamic>> _race = const {};
   Future<void>? _loading;
 
   @visibleForTesting
@@ -27,12 +29,30 @@ class RevlDemos {
   @visibleForTesting
   void resetForTest() {
     _items = const {};
+    _race = const {};
     _loading = null;
   }
 
   Future<void> ensureLoaded() => _loading ??= _load();
 
   Future<void> _load() async {
+    await Future.wait([_loadRace(), _loadHosted()]);
+  }
+
+  Future<void> _loadRace() async {
+    try {
+      final data = jsonDecode(await rootBundle.loadString('$_raceBase/manifest.json'));
+      _race = {
+        for (final e in data['exercises'] as List)
+          e['id'] as String: e as Map<String, dynamic>,
+      };
+      revision.value++;
+    } catch (error) {
+      debugPrint('Race guides unavailable: $error');
+    }
+  }
+
+  Future<void> _loadHosted() async {
     final bytes = await fetchCached('$base/manifest.json');
     if (bytes != null) {
       try {
@@ -49,14 +69,20 @@ class RevlDemos {
   }
 
   /// Follows the same on/off switch as the OwnGym demonstrations.
-  bool has(String id) => OwnGym.instance.enabled && _items.containsKey(id);
-  int get count => _items.length;
+  bool has(String id) => OwnGym.instance.enabled && (_race.containsKey(id) || _items.containsKey(id));
+  int get count => {..._items.keys, ..._race.keys}.length;
 
   List<String> framePaths(String id) => [
-        for (final f in (_items[id]?['f'] as List? ?? const [])) '$base/${f['p']}?v=${f['v']}',
+        if (_race.containsKey(id))
+          for (final f in _race[id]!['frames'] as List) '$_raceBase/$f'
+        else
+          for (final f in (_items[id]?['f'] as List? ?? const [])) '$base/${f['p']}?v=${f['v']}',
       ];
-  List<String> phases(String id) => [for (final p in (_items[id]?['ph'] as List? ?? const [])) '$p'];
-  String note(String id) => (_items[id]?['n'] as String?) ?? '';
+  List<String> phases(String id) {
+    final labels = _race[id]?['phases'] ?? _items[id]?['ph'];
+    return labels is List ? labels.cast<String>() : const [];
+  }
+  String note(String id) => ((_race[id]?['note'] ?? _items[id]?['n']) as String?) ?? '';
 }
 
 final _frameCache = <String, DemoFrames>{};
@@ -69,7 +95,16 @@ Future<DemoFrames?> _loadSet(String id) async {
   }
   final images = <ui.Image>[];
   for (final p in RevlDemos.instance.framePaths(id)) {
-    final bytes = await fetchCached(p);
+    final Uint8List? bytes;
+    if (p.startsWith('assets/race/')) {
+      try {
+        bytes = Uint8List.sublistView(await rootBundle.load(p));
+      } catch (_) {
+        return null;
+      }
+    } else {
+      bytes = await fetchCached(p);
+    }
     if (bytes == null) return null;
     final f = await decodeFrames(bytes);
     if (f == null) return null;
