@@ -11,6 +11,7 @@ import '../l10n/l10n.dart';
 import '../models/recovery.dart';
 import 'headphones.dart';
 import 'supplement_reminder.dart';
+import 'web_alert.dart';
 import 'host.dart';
 
 class RestAlarm {
@@ -120,6 +121,7 @@ class RestAlarm {
   int _generation = 0;
 
   Future<void> init() async {
+    if (kIsWeb) webAlertPrime();
     if (_ready) return;
 
     try {
@@ -242,6 +244,10 @@ class RestAlarm {
   }
 
   Future<void> fireNow() async {
+    if (kIsWeb) {
+      webAlertFire(sound: style != 'vibrate', buzz: style != 'quiet');
+      return;
+    }
     final visible = WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
     final custom = customSoundPath?.isNotEmpty ?? false;
     if (_ready && !visible && !custom && onAndroid) {
