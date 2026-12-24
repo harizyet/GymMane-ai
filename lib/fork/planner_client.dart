@@ -50,12 +50,12 @@ class PlannerClient {
 
   static String newRequestId() => 'gm${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}';
 
-  /// Inventory from the active place. Dumbbells assume a pair; the planner re-checks quantities.
+  /// Inventory from the active place. Dumbbells and kettlebells assume a pair; the planner re-checks quantities.
   static List<Map<String, dynamic>> inventoryOf(GymPlace? place) {
     if (place == null) return const [];
     return [
       for (final e in place.equipment)
-        if (e != 'Bodyweight') {'equipment': e, 'qty': e == 'Dumbbell' ? 2 : 1},
+        if (e != 'Bodyweight') {'equipment': e, 'qty': e == 'Dumbbell' || e == 'Kettlebell' ? 2 : 1},
     ];
   }
 

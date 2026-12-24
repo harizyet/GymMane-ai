@@ -8245,6 +8245,11 @@ const List<String> kEquipment = [
   'Band',
   'Kettlebell',
   'Rings',
+  // Race and class gear, so you can say what you have (fork additions).
+  'Sled',
+  'Wall Ball',
+  'Slam Ball',
+  'Sandbag',
   'Other',
 ];
 

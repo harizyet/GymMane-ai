@@ -809,12 +809,36 @@ const kHyroxExercises = <Exercise>[
   ),
 ];
 
+/// Race and class gear that used to sit under "Other", so a place can say it has a sled or sandbags.
+const kGearOverride = <String, String>{
+  'og-sled-push': 'Sled',
+  'hyrox-sled-pull': 'Sled',
+  'revl-wall-ball': 'Wall Ball',
+  'og-medicine-ball-slam': 'Slam Ball',
+  'revl-dead-ball-gtoh': 'Slam Ball',
+  'revl-dead-ball-gts': 'Slam Ball',
+  'revl-dead-ball-squat': 'Slam Ball',
+  'revl-dead-ball-paused-squat': 'Slam Ball',
+  'revl-dead-ball-squat-clean': 'Slam Ball',
+  'revl-dead-ball-shoulder-lunge': 'Slam Ball',
+  'hyrox-sandbag-lunge': 'Sandbag',
+  'turf-sandbag-to-shoulder': 'Sandbag',
+};
+
+Exercise _withGear(Exercise e) {
+  final g = kGearOverride[e.id];
+  return g == null ? e : e.copyWith(equipment: g);
+}
+
+Exercise _withAliases(Exercise e) {
+  final extra = kRevlAliases[e.id];
+  return extra == null ? e : e.copyWith(aliases: {...e.aliases, ...extra}.toList());
+}
+
 final kWorkoutCatalogue = <Exercise>[
   for (final e in kBuiltInExercises)
-    if (kRevlAliases[e.id] case final extra?) e.copyWith(aliases: {...e.aliases, ...extra}.toList()) else e,
-  ...kRevlExercises,
-  ...kHyroxExercises,
-  ...kTurfExercises,
+    _withGear(_withAliases(e)),
+  for (final e in [...kRevlExercises, ...kHyroxExercises, ...kTurfExercises]) _withGear(e),
 ];
 
 // Preserve separators for alternatives. Never fuzzy-match a different implement.
