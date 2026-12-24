@@ -293,6 +293,22 @@ class _ScanWorkoutSheetState extends State<ScanWorkoutSheet> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(it.name, style: TextStyle(color: gc.text, fontSize: 14)),
+              if (it.hasOptions)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4, bottom: 2),
+                  child: Wrap(spacing: 8, children: [
+                    for (var i = 0; i < 2; i++)
+                      Pill(
+                        label: it.optionLabel(i),
+                        bg: it.pick == i ? gc.ember : gc.bgRaised2,
+                        fg: it.pick == i ? gc.onEmber : gc.textSecondary,
+                        onTap: () => setState(() => it.pick = i),
+                        hPad: 12,
+                        vPad: 6,
+                        fontSize: 12.5,
+                      ),
+                  ]),
+                ),
               if (it.ambiguous) Text(ForkStrings.scanEachSide, style: TextStyle(color: gc.warn, fontSize: 11.5)),
               if (it.note.isNotEmpty) Text(it.note, style: TextStyle(color: gc.textTertiary, fontSize: 11.5)),
               if (it.alternatives.isNotEmpty)

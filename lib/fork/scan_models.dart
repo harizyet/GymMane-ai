@@ -32,17 +32,19 @@ class ScanItem {
   String unit;
   String note;
   final List<String> flags;
-  /// "40/30/20" written for the gym's difficulty levels. White is the easiest and black the hardest, so the
-  /// values are ordered by size; a two-value line (200/150 m) gives white and grey the lower value.
+  /// Slash amounts. Three values (40/30/20) are the gym's white/grey/black levels, ordered by size (white is
+  /// the easiest). Two values (200/150 m) are not levels: they are an option the owner picks per line.
   final List<int>? levels;
   String level = 'white';
+  int pick = 0; // which of a two-value option is chosen, in the order written
   final String matchStatus; // exact, likely, maybe, new
   final List<({String id, String name, double score})> candidates;
   final List<ScanItem> alternatives;
   final List<ScanItem> parts;
   final String? mult;
   final bool hasUnconfirmed;
-  bool get hasLevels => levels != null;
+  bool get hasLevels => levels?.length == 3;
+  bool get hasOptions => levels?.length == 2;
   String? chosenId; // a catalogue exercise the owner (or an exact match) settled on
   bool removed = false;
 
@@ -78,15 +80,18 @@ class ScanItem {
   String? get chosenAmount {
     final l = levels;
     if (l == null || amount == null || amount!.split('/').length != l.length) return amount;
+    if (l.length == 2) return '${l[pick.clamp(0, 1)]}';
     final up = [...l]..sort();
-    final i = up.length == 3 ? const {'white': 0, 'grey': 1, 'black': 2}[level]! : (level == 'black' ? 1 : 0);
-    return '${up[i]}';
+    return '${up[const {'white': 0, 'grey': 1, 'black': 2}[level]!]}';
   }
 
+  /// The prescription for one of the two options, e.g. "200 m".
+  String optionLabel(int i) => _format('${levels![i]}');
+
   /// The prescription at the chosen level, e.g. "30 cal".
-  String get prescription {
-    final a = chosenAmount;
-    if (a == null) return '';
+  String get prescription => chosenAmount == null ? '' : _format(chosenAmount!);
+
+  String _format(String a) {
     return switch (unit) {
       'cal' => a == 'max' ? 'max calories' : '$a cal',
       'm' || 'km' => '$a $unit',
@@ -205,7 +210,7 @@ class ScanProgramme {
         final lines = <String>[
           if (first) s.heading,
           if (s.kind == 'ladder' || s.flow.isNotEmpty) 'Ladder: ${s.flow.map((r) => r.join('-')).join(' | ')}',
-          if (it.prescription.isNotEmpty) 'Prescribed: ${it.prescription}${it.hasLevels ? ' (${_cap(level)}; written ${it.amount})' : ''}',
+          if (it.prescription.isNotEmpty) 'Prescribed: ${it.prescription}${it.hasLevels ? ' (${_cap(level)}; written ${it.amount})' : it.hasOptions ? ' (chosen from ${it.amount})' : ''}',
           if (it.ambiguous) 'Check amount: ${it.amount} (each side?)',
           if (it.note.isNotEmpty) it.note,
           if (it.alternatives.isNotEmpty) 'Or: ${it.alternatives.map((a) => a.raw).join(' / ')}',

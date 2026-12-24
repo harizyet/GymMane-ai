@@ -83,12 +83,16 @@ void main() {
     expect(note('grey'), contains('Prescribed: 30 cal (Grey'));
     expect(note('black'), contains('Prescribed: 40 cal (Black'));
     expect(p.hasLevels, isTrue);
+    // two values are an option, not levels: the level does not change them, the pick does
     final x = programme('xmas');
     x.level = 'black';
     final run = x.toPlan(name: 'x').items.firstWhere((i) => i.name == 'Run');
-    expect(run.plan.first.km, 0.2);
-    x.level = 'grey';
+    expect(run.plan.first.km, 0.2, reason: 'the first value as written until the owner picks');
+    var item = x.sections[1].items.firstWhere((i) => i.name == 'Run');
+    expect(item.hasOptions && !item.hasLevels, isTrue);
+    item.pick = 1;
     expect(x.toPlan(name: 'x').items.firstWhere((i) => i.name == 'Run').plan.first.km, 0.15);
+    expect(x.toPlan(name: 'x').items.firstWhere((i) => i.name == 'Run').loggingNote, contains('chosen from 200/150'));
   });
 
   test('12 Days keeps the alternatives, the ladder flow and flags unclear amounts instead of guessing', () {
@@ -97,7 +101,7 @@ void main() {
     final run = plan.items.firstWhere((i) => i.name == 'Run');
     expect(run.ladder.length, 1, reason: 'the "or" option is kept as an alternative');
     expect(run.loggingNote, contains('Ladder: 1 | 2-1 | 3-2-1'));
-    expect(run.plan.single.km, closeTo(0.15, 1e-9)); // white (default) is the lower of 200/150
+    expect(run.plan.single.km, closeTo(0.2, 1e-9));
     final push = plan.items.firstWhere((i) => i.name.contains('Single Arm'));
     expect(push.loggingNote, contains('Check amount: 3.3'));
     final hold = plan.items.firstWhere((i) => i.name == 'Hollow Hold');
