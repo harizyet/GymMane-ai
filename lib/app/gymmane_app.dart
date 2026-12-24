@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import '../fork/safe_area.dart';
 import '../l10n/l10n.dart';
 import '../state/fit_state.dart';
 import '../theme/app_colors.dart';
@@ -60,8 +61,11 @@ class _GymManeAppState extends State<GymManeApp> {
         builder: (context, child) {
           final media = MediaQuery.of(context);
           final system = media.textScaler.clamp(maxScaleFactor: GymManeApp.maxTextScale).scale(100) / 100;
+          final safe = kIsWeb ? webSafeBottom() : 0.0;
           return MediaQuery(
             data: media.copyWith(
+              padding: safe > media.padding.bottom ? media.padding.copyWith(bottom: safe) : null,
+              viewPadding: safe > media.viewPadding.bottom ? media.viewPadding.copyWith(bottom: safe) : null,
               textScaler: TextScaler.linear(system * fit.textFactor),
               disableAnimations: media.disableAnimations || fit.calmMotion,
             ),
