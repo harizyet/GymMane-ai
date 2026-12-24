@@ -11,7 +11,7 @@ class ScanItem {
     this.unit = 'other',
     this.note = '',
     this.flags = const [],
-    this.byRound,
+    this.levels,
     this.matchStatus = 'new',
     this.candidates = const [],
     this.alternatives = const [],
@@ -32,13 +32,17 @@ class ScanItem {
   String unit;
   String note;
   final List<String> flags;
-  final List<int>? byRound;
+  /// "40/30/20" written for the gym's difficulty levels. White is the easiest and black the hardest, so the
+  /// values are ordered by size; a two-value line (200/150 m) gives white and grey the lower value.
+  final List<int>? levels;
+  String level = 'white';
   final String matchStatus; // exact, likely, maybe, new
   final List<({String id, String name, double score})> candidates;
   final List<ScanItem> alternatives;
   final List<ScanItem> parts;
   final String? mult;
   final bool hasUnconfirmed;
+  bool get hasLevels => levels != null;
   String? chosenId; // a catalogue exercise the owner (or an exact match) settled on
   bool removed = false;
 
@@ -57,7 +61,7 @@ class ScanItem {
       unit: j['unit'] as String? ?? 'other',
       note: j['note'] as String? ?? '',
       flags: [for (final f in (j['flags'] as List? ?? const [])) '$f'],
-      byRound: j['by_round'] == null ? null : [for (final n in j['by_round'] as List) (n as num).toInt()],
+      levels: j['levels'] == null ? null : [for (final n in j['levels'] as List) (n as num).toInt()],
       matchStatus: m['status'] as String? ?? 'new',
       candidates: [
         for (final c in (m['candidates'] as List? ?? const []))
@@ -70,9 +74,18 @@ class ScanItem {
     );
   }
 
-  /// The prescription as written, e.g. "40/30/20 cal".
+  /// The amount for the chosen level ("30" from 40/30/20 at grey); the amount as written otherwise.
+  String? get chosenAmount {
+    final l = levels;
+    if (l == null || amount == null || amount!.split('/').length != l.length) return amount;
+    final up = [...l]..sort();
+    final i = up.length == 3 ? const {'white': 0, 'grey': 1, 'black': 2}[level]! : (level == 'black' ? 1 : 0);
+    return '${up[i]}';
+  }
+
+  /// The prescription at the chosen level, e.g. "30 cal".
   String get prescription {
-    final a = amount;
+    final a = chosenAmount;
     if (a == null) return '';
     return switch (unit) {
       'cal' => a == 'max' ? 'max calories' : '$a cal',
@@ -141,6 +154,26 @@ class ScanProgramme {
   ScanProgramme({required this.title, required this.sections, this.notes = const [], this.unparsed = const [], this.terms = const []});
 
   String title;
+  String _level = 'white';
+  String get level => _level;
+  set level(String v) {
+    _level = v;
+    void walk(ScanItem i) {
+      i.level = v;
+      i.alternatives.forEach(walk);
+      i.parts.forEach(walk);
+    }
+
+    for (final s in sections) {
+      s.items.forEach(walk);
+    }
+  }
+
+  bool get hasLevels {
+    bool any(ScanItem i) => i.hasLevels || i.alternatives.any(any) || i.parts.any(any);
+    return sections.any((s) => s.items.any((i) => !i.removed && any(i)));
+  }
+
   final List<ScanSection> sections;
   final List<String> notes;
   final List<String> unparsed;
@@ -172,7 +205,7 @@ class ScanProgramme {
         final lines = <String>[
           if (first) s.heading,
           if (s.kind == 'ladder' || s.flow.isNotEmpty) 'Ladder: ${s.flow.map((r) => r.join('-')).join(' | ')}',
-          if (it.prescription.isNotEmpty) 'Prescribed: ${it.prescription}${it.byRound == null ? '' : ' by round'}',
+          if (it.prescription.isNotEmpty) 'Prescribed: ${it.prescription}${it.hasLevels ? ' (${_cap(level)}; written ${it.amount})' : ''}',
           if (it.ambiguous) 'Check amount: ${it.amount} (each side?)',
           if (it.note.isNotEmpty) it.note,
           if (it.alternatives.isNotEmpty) 'Or: ${it.alternatives.map((a) => a.raw).join(' / ')}',
@@ -187,7 +220,7 @@ class ScanProgramme {
 
   PlanItem _planItem(ScanItem it, ScanSection s, String note) {
     final rounds = s.rounds ?? 1;
-    final n = it.amount;
+    final n = it.chosenAmount;
     final isCal = it.unit == 'cal';
     final isDist = it.unit == 'm' || it.unit == 'km';
     final isTime = it.unit == 'sec' || it.unit == 'min';
@@ -203,11 +236,7 @@ class ScanProgramme {
     }
 
     final sets = <PlanSet>[];
-    if (it.byRound != null) {
-      for (final v in it.byRound!) {
-        sets.add(one(v));
-      }
-    } else if (n == null || n == 'max') {
+    if (n == null || n == 'max') {
       sets.add(one(null));
     } else {
       for (var r = 0; r < (s.kind == 'rounds' ? rounds : 1); r++) {
@@ -237,6 +266,8 @@ class ScanProgramme {
       ladder: [for (final a in it.alternatives) a.name],
     );
   }
+
+  static String _cap(String v) => v.isEmpty ? v : v[0].toUpperCase() + v.substring(1);
 
   static int? _seconds(String? a) {
     if (a == null) return null;

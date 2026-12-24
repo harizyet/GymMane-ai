@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/workout.dart';
 import '../state/fit_state.dart';
@@ -58,6 +59,20 @@ class _ScanWorkoutSheetState extends State<ScanWorkoutSheet> {
   String? _error;
   ScanResult? _result;
   final _confirmed = <String>{};
+  String _level = 'white';
+
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((p) {
+      final l = p.getString('scan_level');
+      if (l != null && mounted) {
+        _level = l;
+        _p?.level = l;
+        setState(() {});
+      }
+    });
+  }
 
   ScanProgramme? get _p => _result?.programme;
 
@@ -87,6 +102,7 @@ class _ScanWorkoutSheetState extends State<ScanWorkoutSheet> {
       setState(() {
         _busy = false;
         _result = r;
+        r.programme.level = _level;
         _title.text = r.programme.title;
         _transcript.text = r.transcript;
         _pasting = false;
@@ -296,6 +312,33 @@ class _ScanWorkoutSheetState extends State<ScanWorkoutSheet> {
       TextField(controller: _title, decoration: InputDecoration(labelText: ForkStrings.scanName)),
       const SizedBox(height: 6),
       Text('${p.itemCount} · ${ForkStrings.scanToCheck(p.toCheck)}', style: TextStyle(color: gc.textSecondary, fontSize: 12.5)),
+      if (p.hasLevels) ...[
+        const SizedBox(height: 12),
+        Text(ForkStrings.scanLevel, style: TextStyle(color: gc.textSecondary, fontSize: 12.5, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 6),
+        Row(children: [
+          for (final l in const ['white', 'grey', 'black']) ...[
+            Pill(
+              label: ForkStrings.scanLevelName(l),
+              bg: p.level == l ? gc.ember : gc.bgRaised2,
+              fg: p.level == l ? gc.onEmber : gc.textSecondary,
+              onTap: () {
+                setState(() {
+                  _level = l;
+                  p.level = l;
+                });
+                SharedPreferences.getInstance().then((x) => x.setString('scan_level', l));
+              },
+              hPad: 14,
+              vPad: 8,
+              fontSize: 13,
+            ),
+            const SizedBox(width: 8),
+          ],
+        ]),
+        const SizedBox(height: 4),
+        Text(ForkStrings.scanLevelHint, style: TextStyle(color: gc.textTertiary, fontSize: 11.5)),
+      ],
       if (pending.isNotEmpty) ...[
         const SizedBox(height: 12),
         Text(ForkStrings.scanTerms, style: TextStyle(color: gc.textSecondary, fontSize: 12.5, fontWeight: FontWeight.w700)),

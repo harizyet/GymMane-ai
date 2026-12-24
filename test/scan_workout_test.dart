@@ -55,7 +55,7 @@ void main() {
     await expectLater(empty.parseText('nothing'), throwsA(isA<ScanFailure>().having((e) => e.kind, 'kind', 'unreadable')));
   });
 
-  test('Sweat Sprint becomes one routine with per-round calorie sets, no rest timers, and the prescription kept', () {
+  test('Sweat Sprint becomes one routine, one set per round, no rest timers, and the prescription kept', () {
     final p = programme('sweat');
     final plan = p.toPlan(name: 'Sweat Sprint', group: 'Class programmes');
     expect(plan.items.length, 12);
@@ -64,12 +64,31 @@ void main() {
     expect(bike.mode, 'cardio');
     expect(bike.plan.every((s) => s.restSec == 0), isTrue, reason: 'class mode: the coach runs the clock');
     expect(bike.loggingNote, contains('A · 3 rounds'));
-    expect(bike.loggingNote, contains('Prescribed: 40/30/20 cal by round'));
+    expect(bike.loggingNote, contains('Prescribed: 20 cal (White; written 40/30/20)'));
     final press = plan.items[5];
     expect([for (final s in press.plan) s.reps], [24, 24, 24]);
     expect(press.id, isNull);
     expect(plan.items.first.loggingNote, contains('Programme notes:'));
     expect(plan.items.first.loggingNote, contains('Erg Pacing'));
+  });
+
+  test('40/30/20 are white/grey/black levels: lowest is white, highest black; two values use the lower for grey', () {
+    final p = programme('sweat');
+    String note(String lvl) {
+      p.level = lvl;
+      return p.toPlan(name: 'x').items[4].loggingNote;
+    }
+
+    expect(note('white'), contains('Prescribed: 20 cal (White; written 40/30/20)'));
+    expect(note('grey'), contains('Prescribed: 30 cal (Grey'));
+    expect(note('black'), contains('Prescribed: 40 cal (Black'));
+    expect(p.hasLevels, isTrue);
+    final x = programme('xmas');
+    x.level = 'black';
+    final run = x.toPlan(name: 'x').items.firstWhere((i) => i.name == 'Run');
+    expect(run.plan.first.km, 0.2);
+    x.level = 'grey';
+    expect(x.toPlan(name: 'x').items.firstWhere((i) => i.name == 'Run').plan.first.km, 0.15);
   });
 
   test('12 Days keeps the alternatives, the ladder flow and flags unclear amounts instead of guessing', () {
@@ -78,7 +97,7 @@ void main() {
     final run = plan.items.firstWhere((i) => i.name == 'Run');
     expect(run.ladder.length, 1, reason: 'the "or" option is kept as an alternative');
     expect(run.loggingNote, contains('Ladder: 1 | 2-1 | 3-2-1'));
-    expect(run.plan.single.km, closeTo(0.2, 1e-9));
+    expect(run.plan.single.km, closeTo(0.15, 1e-9)); // white (default) is the lower of 200/150
     final push = plan.items.firstWhere((i) => i.name.contains('Single Arm'));
     expect(push.loggingNote, contains('Check amount: 3.3'));
     final hold = plan.items.firstWhere((i) => i.name == 'Hollow Hold');

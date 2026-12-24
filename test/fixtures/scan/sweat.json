@@ -129,11 +129,6 @@
       "flags": [],
       "note": "",
       "name_raw": "Bike Erg",
-      "by_round": [
-       40,
-       30,
-       20
-      ],
       "match": {
        "status": "exact",
        "candidates": [
@@ -153,7 +148,12 @@
          "score": 0.33
         }
        ]
-      }
+      },
+      "levels": [
+       40,
+       30,
+       20
+      ]
      },
      {
       "raw": "24 x DB Push Press",
@@ -202,11 +202,6 @@
       "flags": [],
       "note": "",
       "name_raw": "Ski Erg",
-      "by_round": [
-       40,
-       30,
-       20
-      ],
       "match": {
        "status": "exact",
        "candidates": [
@@ -216,7 +211,12 @@
          "score": 1.0
         }
        ]
-      }
+      },
+      "levels": [
+       40,
+       30,
+       20
+      ]
      },
      {
       "raw": "16 x DBallTNG GTS",
@@ -263,11 +263,6 @@
       "flags": [],
       "note": "",
       "name_raw": "Echo Bike",
-      "by_round": [
-       32,
-       24,
-       16
-      ],
       "match": {
        "status": "exact",
        "candidates": [
@@ -287,7 +282,12 @@
          "score": 0.33
         }
        ]
-      }
+      },
+      "levels": [
+       32,
+       24,
+       16
+      ]
      },
      {
       "raw": "24 x Box Jump Over",
@@ -336,11 +336,6 @@
       "flags": [],
       "note": "",
       "name_raw": "Row Erg",
-      "by_round": [
-       40,
-       30,
-       20
-      ],
       "match": {
        "status": "exact",
        "candidates": [
@@ -360,7 +355,12 @@
          "score": 0.67
         }
        ]
-      }
+      },
+      "levels": [
+       40,
+       30,
+       20
+      ]
      },
      {
       "raw": "16 x Burpee to Plate",

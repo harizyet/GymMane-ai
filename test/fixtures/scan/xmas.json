@@ -294,7 +294,11 @@
          "score": 0.5
         }
        ]
-      }
+      },
+      "levels": [
+       200,
+       150
+      ]
      },
      {
       "raw": "2 x DBall GTOS (Heavy)",
