@@ -22,6 +22,7 @@ class PlannerDraft {
     this.error, {
     this.goalSummary = '',
     this.why = const [],
+    this.adjusted = const [],
   });
   final String id;
   final String state; // ready, invalid, busy, unavailable, refused, no_candidates, offline
@@ -34,6 +35,8 @@ class PlannerDraft {
 
   /// One line per exercise on why it is there, in the same order as the first day's exercises.
   final List<String> why;
+  /// What the planner changed to make the draft fit, e.g. "shortened from 51 to 44 min". Empty when nothing.
+  final List<String> adjusted;
   bool get ready => state == 'ready';
 }
 
@@ -138,6 +141,7 @@ class PlannerClient {
       null,
       goalSummary: _goalSummary(j['goal']),
       why: why,
+      adjusted: [for (final a in (j['adjusted'] as List? ?? const [])) '$a'],
     );
   }
 

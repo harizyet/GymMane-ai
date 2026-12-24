@@ -340,6 +340,8 @@ class _AiSuggestionSheetState extends State<AiSuggestionSheet> {
                     child: Text(d.why[i], style: TextStyle(color: gc.textTertiary, fontSize: 11.5)),
                   ),
               ],
+              for (final a in d.adjusted)
+                Text('${ForkStrings.aiAdjusted}: $a', style: TextStyle(color: gc.textTertiary, fontSize: 11.5)),
               const SizedBox(height: 6),
               Text(ForkStrings.aiSuggestionSaved, style: TextStyle(color: gc.textTertiary, fontSize: 12)),
               const SizedBox(height: 12),

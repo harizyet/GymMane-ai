@@ -31,7 +31,7 @@ PlannerClient _fake({bool acceptFails = false}) => PlannerClient(send: (m, p, {b
           {'name': 'Plank', 'sets': [{'sec': 30}]},
         ]}]}});
       }
-      return _json({'id': 'd1', 'state': 'ready', 'violations': [], 'goal': {'event': 'HYROX', 'weeks': 12, 'phase': 'base'}, 'preview': {'days': [
+      return _json({'id': 'd1', 'state': 'ready', 'violations': [], 'goal': {'event': 'HYROX', 'weeks': 12, 'phase': 'base'}, 'adjusted': ['Day 1: shortened from 51 to 44 min to fit the 45 min cap'], 'preview': {'days': [
         {'name': 'Day 1', 'estimate': {'total_s': 900}, 'exercises': [
           {'name': 'Push-up', 'rationale': 'Builds the pushing base for sled work', 'sets': [{'reps': 10}, {'reps': 10}]},
           {'name': 'Plank', 'sets': [{'sec': 30}]},
@@ -97,6 +97,7 @@ void main() {
     expect(sentConstraints['goal'], "I'm training for HYROX which is in 12 weeks");
     expect(find.text(ForkStrings.aiBuiltFor('HYROX · 12 weeks out · base')), findsOneWidget);
     expect(find.text('Builds the pushing base for sled work'), findsOneWidget);
+    expect(find.textContaining('shortened from 51 to 44 min'), findsOneWidget);
     expect((await SharedPreferences.getInstance()).getString('ai_goal'), "I'm training for HYROX which is in 12 weeks");
     // reopening remembers it
     Navigator.of(tester.element(find.byType(AiSuggestionSheet))).pop();
