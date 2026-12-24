@@ -47,8 +47,13 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _track());
   }
 
+  /// The scroll offset, or null unless exactly one scrollable is attached. Swapping the results grid for the
+  /// empty-state list shares this controller, and `offset` throws "Too many elements" while both are attached.
+  double? get _offset => _scroll.positions.length == 1 ? _scroll.offset : null;
+
   void _track() {
-    if (_scroll.hasClients) _deep.value = _scroll.offset > 900;
+    final y = _offset;
+    if (y != null) _deep.value = y > 900;
   }
 
   @override
@@ -145,13 +150,14 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
   }
 
   double get _fold {
-    if (!_scroll.hasClients) return 0;
-    return Curves.easeInOut.transform((_scroll.offset / _span).clamp(0.0, 1.0));
+    final y = _offset;
+    if (y == null) return 0;
+    return Curves.easeInOut.transform((y / _span).clamp(0.0, 1.0));
   }
 
   Future<void> _openSearch() async {
     HapticFeedback.selectionClick();
-    if (_scroll.hasClients && _scroll.offset > 0) {
+    if ((_offset ?? 0) > 0) {
       await _scroll.animateTo(0, duration: const Duration(milliseconds: 420), curve: Curves.easeOutCubic);
     }
     if (mounted) _searchFocus.requestFocus();
@@ -173,7 +179,7 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
         animation: _scroll,
         builder: (context, _) {
           final p = _fold;
-          final y = _scroll.hasClients ? _scroll.offset : 0.0;
+          final y = _offset ?? 0.0;
           final plusX = w - 20 - _btn;
           final searchX = 20 + (plusX - 8 - _btn - 20) * p;
           final searchY = searchTop + (pad + 12 - searchTop) * p;
