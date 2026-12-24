@@ -101,13 +101,17 @@ class OwnGym {
     } catch (_) {}
   }
 
+  String _src(String id) => (_items[id]?['s'] as String?) ?? id; // file id when it differs from GymMane's
+
   String _v(String id, String kind, [String? fig]) {
     final h = _items[id]?[kind];
     final v = h is Map ? h[fig ?? figure.value] : h;
     return v == null ? '' : '?v=$v';
   }
 
-  String animPath(String id, [String? fig]) => '$base/web/anim/${fig ?? figure.value}/$id.webp${_v(id, 'a', fig)}';
-  String posterPath(String id, [String? fig]) => '$base/web/poster/${fig ?? figure.value}/$id.webp${_v(id, 'p', fig)}';
-  String picturePath(String id) => '$base/exercises/$id.webp${_v(id, 'pic')}';
+  String animPath(String id, [String? fig]) =>
+      '$base/web/anim/${fig ?? figure.value}/${_src(id)}.webp${_v(id, 'a', fig)}';
+  String posterPath(String id, [String? fig]) =>
+      '$base/web/poster/${fig ?? figure.value}/${_src(id)}.webp${_v(id, 'p', fig)}';
+  String picturePath(String id) => '$base/exercises/${_src(id)}.webp${_v(id, 'pic')}';
 }

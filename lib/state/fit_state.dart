@@ -12,6 +12,7 @@ import 'package:sync/detailed_muscles.dart';
 import '../widgets/glass.dart';
 import '../catalog/detailed_muscles.dart';
 import '../catalog/exercise_catalog.dart';
+import '../fork/owngym_extras.dart';
 import '../catalog/program_templates.dart';
 import '../l10n/l10n.dart';
 import '../models/exercise.dart';

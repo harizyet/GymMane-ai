@@ -5,14 +5,14 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gymmane/catalog/exercise_catalog.dart';
+import 'package:gymmane/fork/owngym_extras.dart';
 
 void main() {
   test('export catalogue', () {
     final out = Platform.environment['CATALOGUE_OUT'];
     if (out == null) return;
     final rows = [
-      for (final e in kExercises)
+      for (final e in kBuiltInExercises)
         {
           'id': e.id,
           'name': e.name,
@@ -27,7 +27,7 @@ void main() {
     ];
     File(out).writeAsStringSync(const JsonEncoder.withIndent(' ').convert({
       'schema': 1,
-      'source': 'GymMane kExercises',
+      'source': 'GymMane built-in catalogue plus OwnGym-only additions',
       'count': rows.length,
       'exercises': rows,
     }));

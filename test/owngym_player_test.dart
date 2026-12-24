@@ -23,6 +23,9 @@ void main() {
     expect(og.animPath('SpYC0Kp', 'male'), 'owngym/web/anim/male/SpYC0Kp.webp?v=bbb');
     expect(og.posterPath('SpYC0Kp'), 'owngym/web/poster/female/SpYC0Kp.webp?v=ccc');
     expect(og.hasPicture('SpYC0Kp'), isTrue);
+    og.setManifestForTest({'v': 1, 'items': {'tuck-front-lever': {'s': 'og-tuck-front-lever', 'a': {'female': 'x', 'male': 'y'}, 'p': {'female': 'z', 'male': 'w'}}}});
+    expect(og.animPath('tuck-front-lever'), 'owngym/web/anim/female/og-tuck-front-lever.webp?v=x',
+        reason: 'same movement under another id: GymMane id in the app, OwnGym id on disk');
     og.resetForTest();
     expect(og.has('SpYC0Kp'), isFalse, reason: 'no manifest means GymMane art is used');
   });
