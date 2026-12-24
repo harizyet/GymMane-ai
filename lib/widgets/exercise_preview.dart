@@ -113,7 +113,7 @@ class _ExercisePreviewState extends State<_ExercisePreview> {
                     children: [
                       Stack(children: [
                         video == null
-                            ? ExerciseMedia(ex: ex, height: 250, radius: 20, live: true, bordered: false)
+                            ? ExerciseMedia(ex: ex, height: 250, radius: 20, live: true, bordered: false, controls: true)
                             : _VideoStage(controller: video),
                         Positioned(
                           top: 14,

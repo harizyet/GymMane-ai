@@ -9,6 +9,8 @@ import '../models/exercise.dart';
 import '../services/media_store.dart';
 import '../state/fit_state.dart';
 import '../theme/app_colors.dart';
+import '../fork/owngym.dart';
+import '../fork/owngym_player.dart';
 import 'exercise_art.dart';
 import 'file_thumb.dart';
 import 'shimmer.dart';
@@ -25,6 +27,7 @@ class ExerciseMedia extends StatelessWidget {
     this.live = false,
     this.bordered = true,
     this.loops,
+    this.controls = false,
   });
 
   final Exercise ex;
@@ -33,13 +36,22 @@ class ExerciseMedia extends StatelessWidget {
   final bool live;
   final bool bordered;
   final int? loops;
+  final bool controls;
 
   @override
   Widget build(BuildContext context) {
+    OwnGym.instance.ensureLoaded();
+    return ValueListenableBuilder<int>(
+      valueListenable: OwnGym.instance.revision,
+      builder: (_, _, _) => _content(context),
+    );
+  }
+
+  Widget _content(BuildContext context) {
     final media = fit.mediaFor(ex.id);
     final path = media.isEmpty ? null : MediaStore.pathFor(media);
     if (path == null) {
-      return ExerciseArt(
+      Widget art() => ExerciseArt(
           slug: ex.art,
           icon: sportIcon(ex.id),
           height: height,
@@ -47,6 +59,19 @@ class ExerciseMedia extends StatelessWidget {
           live: live,
           bordered: bordered,
           loops: loops);
+      // OwnGym demonstration when an approved one is served; custom media above always wins,
+      // and any failure falls back to GymMane's own artwork.
+      if (OwnGym.instance.has(ex.id)) {
+        return OwnGymDemo(
+            id: ex.id,
+            height: height,
+            radius: radius,
+            live: live,
+            bordered: bordered,
+            controls: controls,
+            fallback: art);
+      }
+      return art();
     }
     final isVideo = MediaStore.isVideo(media);
     if (isVideo && live) {

@@ -139,7 +139,7 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
             child: SizedBox(
               width: double.infinity,
               child: ExerciseMedia(
-                  ex: ex, height: 220, radius: 22, live: true, bordered: false),
+                  ex: ex, height: 220, radius: 22, live: true, bordered: false, controls: true),
             ),
           ),
           Positioned(

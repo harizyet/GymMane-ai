@@ -42,3 +42,13 @@ are unchanged.
 
 Nunito, by the Nunito Project Authors, under the SIL Open Font License
 (`assets/fonts/Nunito-OFL.txt`).
+
+## Exercise demonstrations (fork)
+
+When served by the same host, exercise demonstrations come from the
+[OwnGym exercise library](https://owngym-assets.pages.dev/), licensed
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The files are unmodified copies of
+its web animation, poster and picture WebP files for the 448 exercises that share an ID, name and
+equipment with GymMane's catalogue (`tool/owngym/crosswalk.json` records each decision, with
+checksums). They are stored locally and never requested from OwnGym at runtime. The app falls
+back to GymMane's own artwork for any exercise without one.

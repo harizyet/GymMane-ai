@@ -48,4 +48,12 @@ class ForkStrings {
   static String get aiSource => _es ? 'Borrador de IA. Revísalo antes de importar.' : 'AI draft. Review it before importing.';
   static String aiEstimate(int minutes) => _es ? '≈ $minutes min' : '≈ $minutes min';
   static String aiLosses(String list) => _es ? 'Se perdería: $list' : 'Would be lost: $list';
+
+  static String get demoPlay => _es ? 'Reproducir' : 'Play';
+  static String get demoPause => _es ? 'Pausar' : 'Pause';
+  static String get demoPrev => _es ? 'Fotograma anterior' : 'Previous frame';
+  static String get demoNext => _es ? 'Fotograma siguiente' : 'Next frame';
+  static String get demoSpeed => _es ? 'Velocidad' : 'Playback speed';
+  static String get demoFigure => _es ? 'Cambiar modelo' : 'Switch figure';
+  static String get demoCredit => 'OwnGym exercise library · CC BY 4.0';
 }
