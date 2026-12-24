@@ -14,6 +14,8 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app/desktop.dart';
+import '../fork/fork_strings.dart';
+import '../fork/owngym.dart';
 import '../l10n/l10n.dart';
 import '../models/profile.dart';
 import '../services/route_import.dart';
@@ -324,6 +326,7 @@ class SettingsScreen extends StatelessWidget {
               onTap: fit.toggleAi,
               child: _prefRow(gc, PhosphorIconsRegular.sparkle, t.aiSetting, TinySwitch(on: fit.aiOn)),
             ),
+            ..._demoRows(context, gc),
           ]),
           const SizedBox(height: 22),
           const LookShowcase(),
@@ -1103,6 +1106,10 @@ class SettingsScreen extends StatelessWidget {
         (t.perfSetting, PhosphorIconsRegular.lightning),
         (t.textSizeSetting, PhosphorIconsRegular.textAa),
         (t.aiSetting, PhosphorIconsRegular.sparkle),
+        (ForkStrings.demoSettings, PhosphorIconsRegular.personSimpleRun),
+        (ForkStrings.demoFigureSetting, PhosphorIconsRegular.userCircle),
+        (ForkStrings.demoAutoplay, PhosphorIconsRegular.play),
+        (ForkStrings.demoSpeedSetting, PhosphorIconsRegular.gauge),
       ]),
       _Category('training', PhosphorIconsRegular.barbell, _sectionTitle('training'), [
         (t.restTimer, PhosphorIconsRegular.timer),
@@ -1258,6 +1265,59 @@ class SettingsScreen extends StatelessWidget {
         ),
       ),
     ));
+  }
+
+  List<Widget> _demoRows(BuildContext context, GymColors gc) {
+    final og = OwnGym.instance..ensureLoaded();
+    return [
+      ValueListenableBuilder<int>(
+        valueListenable: og.revision,
+        builder: (ctx, _, _) => Column(children: [
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => og.setEnabled(!og.enabled),
+            child: _prefRow(gc, PhosphorIconsRegular.personSimpleRun, ForkStrings.demoSettings,
+                TinySwitch(on: og.enabled), hint: ForkStrings.demoSettingsHint),
+          ),
+          if (og.enabled) ...[
+            ValueListenableBuilder<String>(
+              valueListenable: og.figure,
+              builder: (_, f, _) => _choiceRow(
+                ctx,
+                gc,
+                PhosphorIconsRegular.userCircle,
+                ForkStrings.demoFigureSetting,
+                [
+                  ('female', ForkStrings.demoFemale, PhosphorIconsRegular.userCircle),
+                  ('male', ForkStrings.demoMale, PhosphorIconsRegular.userCircle),
+                ],
+                () => og.figure.value,
+                og.setFigure,
+              ),
+            ),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => og.setAutoplay(!og.autoplay),
+              child: _prefRow(gc, PhosphorIconsRegular.play, ForkStrings.demoAutoplay, TinySwitch(on: og.autoplay)),
+            ),
+            _choiceRow(
+              ctx,
+              gc,
+              PhosphorIconsRegular.gauge,
+              ForkStrings.demoSpeedSetting,
+              [
+                ('0.25', '0.25×', PhosphorIconsRegular.gauge),
+                ('0.5', '0.5×', PhosphorIconsRegular.gauge),
+                ('1.0', '1×', PhosphorIconsRegular.gauge),
+                ('2.0', '2×', PhosphorIconsRegular.gauge),
+              ],
+              () => og.defaultSpeed.toString(),
+              (v) => og.setDefaultSpeed(double.parse(v)),
+            ),
+          ],
+        ]),
+      ),
+    ];
   }
 
   Widget _choiceRow(

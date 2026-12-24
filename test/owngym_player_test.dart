@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymmane/fork/owngym.dart';
 import 'package:gymmane/fork/owngym_player.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -24,6 +25,32 @@ void main() {
     expect(og.hasPicture('SpYC0Kp'), isTrue);
     og.resetForTest();
     expect(og.has('SpYC0Kp'), isFalse, reason: 'no manifest means GymMane art is used');
+  });
+
+  test('defaults persist per device and the master switch falls back to GymMane art', () async {
+    SharedPreferences.setMockInitialValues({});
+    final og = OwnGym.instance..resetForTest();
+    og.setManifestForTest({'v': 1, 'items': {'SpYC0Kp': {'a': {'female': 'a', 'male': 'b'}, 'p': {'female': 'c', 'male': 'd'}}}});
+    await og.setFigure('male');
+    await og.setAutoplay(false);
+    await og.setDefaultSpeed(0.5);
+    expect(og.has('SpYC0Kp'), isTrue);
+    await og.setEnabled(false);
+    expect(og.has('SpYC0Kp'), isFalse, reason: 'switched off: ExerciseMedia uses GymMane art');
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('og_figure'), 'male');
+    expect(prefs.getBool('og_autoplay'), isFalse);
+    expect(prefs.getDouble('og_speed'), 0.5);
+    expect(prefs.getBool('og_enabled'), isFalse);
+    await og.setDefaultSpeed(3); // not an offered speed: ignored
+    expect(og.defaultSpeed, 0.5);
+    og.resetForTest();
+    await og.ensureLoaded(); // reloads the saved defaults (no manifest on the test host)
+    expect(og.figure.value, 'male');
+    expect(og.autoplay, isFalse);
+    expect(og.defaultSpeed, 0.5);
+    expect(og.enabled, isFalse);
+    og.resetForTest();
   });
 
   final dir = Platform.environment['OWNGYM_FILES'];

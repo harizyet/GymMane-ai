@@ -56,4 +56,14 @@ class ForkStrings {
   static String get demoSpeed => _es ? 'Velocidad' : 'Playback speed';
   static String get demoFigure => _es ? 'Cambiar modelo' : 'Switch figure';
   static String get demoCredit => 'OwnGym exercise library · CC BY 4.0';
+
+  static String get demoSettings => _es ? 'Demostraciones de ejercicios' : 'Exercise demonstrations';
+  static String get demoSettingsHint => _es
+      ? 'Animaciones renderizadas de OwnGym. Si están desactivadas se usan los dibujos de GymMane.'
+      : "Rendered animations from OwnGym. When off, GymMane's own drawings are used.";
+  static String get demoFigureSetting => _es ? 'Modelo por defecto' : 'Default figure';
+  static String get demoFemale => _es ? 'Femenino' : 'Female';
+  static String get demoMale => _es ? 'Masculino' : 'Male';
+  static String get demoAutoplay => _es ? 'Reproducir automáticamente' : 'Play automatically';
+  static String get demoSpeedSetting => _es ? 'Velocidad por defecto' : 'Default speed';
 }

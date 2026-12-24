@@ -18,6 +18,10 @@ class OwnGym {
 
   final ValueNotifier<int> revision = ValueNotifier(0);
   final ValueNotifier<String> figure = ValueNotifier('female');
+  /// Device-local defaults, kept in the browser's storage: OwnGym demos on/off, start playing, speed.
+  bool enabled = true;
+  bool autoplay = true;
+  double defaultSpeed = 1;
   Map<String, Map<String, dynamic>> _items = const {};
   Future<void>? _loading;
   bool loaded = false;
@@ -31,6 +35,9 @@ class OwnGym {
     _loading = null;
     loaded = false;
     figure.value = 'female';
+    enabled = true;
+    autoplay = true;
+    defaultSpeed = 1;
   }
 
   Future<void> ensureLoaded() => _loading ??= _load();
@@ -40,6 +47,10 @@ class OwnGym {
       final prefs = await SharedPreferences.getInstance();
       final f = prefs.getString('og_figure');
       if (f == 'female' || f == 'male') figure.value = f!;
+      enabled = prefs.getBool('og_enabled') ?? true;
+      autoplay = prefs.getBool('og_autoplay') ?? true;
+      final sp = prefs.getDouble('og_speed');
+      if (sp != null && const [0.25, 0.5, 1.0, 2.0].contains(sp)) defaultSpeed = sp;
     } catch (_) {}
     final bytes = await fetchCached('$base/manifest.json');
     if (bytes != null) {
@@ -58,10 +69,29 @@ class OwnGym {
     loaded = true;
   }
 
-  bool has(String id) => _items.containsKey(id);
+  bool has(String id) => enabled && _items.containsKey(id);
   int get count => _items.length;
 
   bool hasPicture(String id) => _items[id]?['pic'] != null;
+
+  Future<void> setEnabled(bool v) => _setPref('og_enabled', v, () => enabled = v);
+  Future<void> setAutoplay(bool v) => _setPref('og_autoplay', v, () => autoplay = v);
+  Future<void> setDefaultSpeed(double v) async {
+    if (!const [0.25, 0.5, 1.0, 2.0].contains(v)) return;
+    defaultSpeed = v;
+    revision.value++;
+    try {
+      (await SharedPreferences.getInstance()).setDouble('og_speed', v);
+    } catch (_) {}
+  }
+
+  Future<void> _setPref(String key, bool v, void Function() apply) async {
+    apply();
+    revision.value++;
+    try {
+      (await SharedPreferences.getInstance()).setBool(key, v);
+    } catch (_) {}
+  }
 
   Future<void> setFigure(String f) async {
     if (f != 'female' && f != 'male') return;

@@ -180,7 +180,11 @@ class _OwnGymDemoState extends State<OwnGymDemo> {
     setState(() {
       _failed = false;
       if (widget.live) {
-        _pb = DemoPlayback(frames, onChange: () => mounted ? setState(() {}) : null)..start();
+        final og = OwnGym.instance;
+        _pb = DemoPlayback(frames, onChange: () => mounted ? setState(() {}) : null)
+          ..speed = og.defaultSpeed
+          ..playing = og.autoplay
+          ..start();
         _still = null;
       } else {
         _pb = null;
