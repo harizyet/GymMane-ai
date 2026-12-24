@@ -23,4 +23,29 @@ class ForkStrings {
       : "Two devices saved at once. This device kept what it had before taking the server's version. Workouts were put back automatically; download a copy if you need anything else.";
 
   static String recoveryDownload(String when) => _es ? 'Descargar copia de $when' : 'Download copy from $when';
+
+  static String get aiCreate => _es ? 'Crear con IA' : 'Create with AI';
+  static String get aiMinutes => _es ? 'Minutos por sesión' : 'Minutes per session';
+  static String get aiSessions => _es ? 'Sesiones' : 'Sessions';
+  static String get aiNoAnchors => _es ? 'Sin anclajes' : 'No anchors';
+  static String get aiNoOverhead => _es ? 'Sin trabajo por encima de la cabeza' : 'No overhead work';
+  static String aiPlace(String? name) => name == null
+      ? (_es ? 'Sin lugar activo: solo peso corporal' : 'No active place: bodyweight only')
+      : (_es ? 'Equipo de $name' : 'Equipment from $name');
+  static String get aiGenerate => _es ? 'Generar borrador' : 'Generate draft';
+  static String get aiWorking => _es ? 'Generando… puede tardar un minuto' : 'Generating… this can take a minute';
+  static String get aiReview => _es ? 'Revisar e importar' : 'Review and import';
+  static String get aiUnavailable => _es
+      ? 'El planificador no está disponible. Tus entrenos manuales no cambian.'
+      : "The planner isn't available. Your manual workflow is unchanged.";
+  static String get aiBusy => _es ? 'El modelo está ocupado. Inténtalo de nuevo en un momento.' : 'The model is busy. Try again in a moment.';
+  static String get aiInvalid => _es
+      ? 'No salió un borrador válido. No se guardó nada. Prueba otra vez o cambia las restricciones.'
+      : 'No valid draft came back. Nothing was saved. Try again or change the constraints.';
+  static String get aiNoCandidates => _es
+      ? 'Ningún ejercicio cumple estos límites con tu equipo.'
+      : 'No exercise passes these limits with your equipment.';
+  static String get aiSource => _es ? 'Borrador de IA. Revísalo antes de importar.' : 'AI draft. Review it before importing.';
+  static String aiEstimate(int minutes) => _es ? '≈ $minutes min' : '≈ $minutes min';
+  static String aiLosses(String list) => _es ? 'Se perdería: $list' : 'Would be lost: $list';
 }

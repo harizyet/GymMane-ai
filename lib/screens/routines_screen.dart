@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../catalog/program_templates.dart';
+import '../fork/create_with_ai_sheet.dart';
+import '../fork/fork_strings.dart';
 import '../l10n/l10n.dart';
 import '../models/workout.dart';
 import '../services/plan_pdf.dart';
@@ -33,6 +35,15 @@ class RoutinesScreen extends StatelessWidget {
         onBack: fit.backFromRoutines,
         titleSize: 22,
         actions: [
+          Semantics(
+            button: true,
+            label: ForkStrings.aiCreate,
+            child: RoundAction(
+              onTap: () => showCreateWithAiSheet(context),
+              child: Icon(PhosphorIconsRegular.sparkle, size: 17, color: gc.text),
+            ),
+          ),
+          const SizedBox(width: 8),
           Semantics(
             button: true,
             label: t.importRoutines,
