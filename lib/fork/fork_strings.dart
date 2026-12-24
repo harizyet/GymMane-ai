@@ -48,6 +48,11 @@ class ForkStrings {
   static String get scanTerms => _es ? 'Abreviaturas por confirmar' : 'Abbreviations to confirm';
   static String get scanLevel => _es ? 'Nivel' : 'Level';
   static String get revlCredit => _es ? 'Ilustración IA · en revisión' : 'AI illustration · for review';
+  static String get tagsTitle => _es ? 'Etiquetas' : 'Tags';
+  static String get tagAdd => _es ? '+ etiqueta' : '+ tag';
+  static String get tagAddTitle => _es ? 'Añadir etiquetas' : 'Add tags';
+  static String get tagAddHint => _es ? 'Separadas por comas' : 'Separated by commas';
+  static String get tagSearchHint => _es ? 'Busca con #etiqueta' : 'Search with #tag';
   static String get calTitle => _es ? 'Calorías' : 'Calories';
   static String get calCol => 'CAL';
   static String scanLevelName(String l) => _es ? const {'white': 'Blanco', 'grey': 'Gris', 'black': 'Negro'}[l]! : const {'white': 'White', 'grey': 'Grey', 'black': 'Black'}[l]!;

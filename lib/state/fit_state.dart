@@ -12,6 +12,7 @@ import 'package:sync/detailed_muscles.dart';
 import '../widgets/glass.dart';
 import '../catalog/detailed_muscles.dart';
 import '../catalog/exercise_catalog.dart';
+import '../fork/exercise_tags.dart';
 import '../fork/revl_catalogue.dart';
 import '../catalog/program_templates.dart';
 import '../l10n/l10n.dart';
@@ -499,6 +500,14 @@ class FitState extends FitCore
     groupNames
       ..clear()
       ..addAll(((data['groupNames'] as List?) ?? const []).whereType<String>().where((g) => g.trim().isNotEmpty));
+    exerciseTags.clear();
+    ((data['exTags'] as Map?) ?? const {}).forEach((k, v) {
+      if (k is String && v is List) {
+        final t = [for (final x in v.whereType<String>()) if (ExerciseTags.clean(x).isNotEmpty) ExerciseTags.clean(x)];
+        if (t.isNotEmpty) exerciseTags[k] = t;
+      }
+    });
+    ExerciseTags.instance.user = exerciseTags;
     exerciseUnits.clear();
     ((data['exUnits'] as Map?) ?? const {}).forEach((k, v) {
       if (k is String && (v == 'kg' || v == 'lb')) exerciseUnits[k] = v as String;
@@ -754,6 +763,7 @@ class FitState extends FitCore
         'media': exerciseMedia,
         'exRest': exerciseRest,
         if (exerciseUnits.isNotEmpty) 'exUnits': exerciseUnits,
+        if (exerciseTags.isNotEmpty) 'exTags': exerciseTags,
         if (exerciseDistance.isNotEmpty) 'exDist': exerciseDistance,
         if (collapsedGroups.isNotEmpty) 'collapsedGroups': collapsedGroups.toList(),
         if (groupNames.isNotEmpty) 'groupNames': groupNames,
@@ -905,6 +915,7 @@ class FitState extends FitCore
     bodyShare.clear();
     exerciseRest.clear();
     exerciseUnits.clear();
+    exerciseTags.clear();
     exerciseDistance.clear();
     collapsedGroups.clear();
     groupNames.clear();

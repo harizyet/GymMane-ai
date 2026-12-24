@@ -1,3 +1,4 @@
+import '../fork/exercise_tags.dart';
 import '../catalog/exercise_aliases.dart';
 import '../catalog/exercise_catalog.dart' show kFilterMuscles;
 import '../models/exercise.dart';
@@ -80,6 +81,7 @@ typedef ExerciseFilter = bool Function(Exercise);
 ExerciseFilter exerciseSearch(String query) {
   final plain = query.trim().toLowerCase();
   if (plain.isEmpty) return (_) => true;
+  if (plain.startsWith('#')) return (e) => ExerciseTags.instance.matches(e, plain);
   final key = searchKey(query);
   final words = [for (final w in key.split(' ')) if (w.isNotEmpty) _stem(w)];
   final folded = _fold(query);
@@ -90,6 +92,7 @@ ExerciseFilter exerciseSearch(String query) {
 
   return (e) {
     if (muscles.contains(e.primary)) return true;
+    if (ExerciseTags.instance.matches(e, plain)) return true;
     final label = exerciseName(e);
     if (e.name.toLowerCase().contains(plain) || label.toLowerCase().contains(plain)) return true;
     if (e.aliases.any((a) => a.toLowerCase().contains(plain))) return true;

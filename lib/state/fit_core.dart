@@ -111,6 +111,7 @@ abstract class FitCore extends ChangeNotifier {
 
   final Map<String, int> exerciseRest = {};
   final Map<String, String> exerciseUnits = {};
+  final Map<String, List<String>> exerciseTags = {};
   final Map<String, String> exerciseDistance = {};
 
   final Map<String, double> progressStep = {};
@@ -422,6 +423,22 @@ abstract class FitCore extends ChangeNotifier {
   double kgToLb(double kg) => kg * _lbPerKg;
 
   double lbToKg(double lb) => lb / _lbPerKg;
+
+  void setExerciseTags(String id, List<String> tags) {
+    final t = <String>[];
+    for (final x in tags) {
+      final c = ExerciseTags.clean(x);
+      if (c.isNotEmpty && !t.contains(c)) t.add(c);
+    }
+    if (t.isEmpty) {
+      exerciseTags.remove(id);
+    } else {
+      exerciseTags[id] = t;
+    }
+    ExerciseTags.instance.user = exerciseTags;
+    _persist();
+    notifyListeners();
+  }
 
   void setExerciseUnits(String id, String unit) {
     unit == units ? exerciseUnits.remove(id) : exerciseUnits[id] = unit;

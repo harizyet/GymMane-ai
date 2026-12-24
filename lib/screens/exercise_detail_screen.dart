@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../app/desktop.dart';
+import '../fork/exercise_tags.dart';
+import '../fork/fork_strings.dart';
 import '../catalog/detailed_muscles.dart';
 import '../l10n/l10n.dart';
 import '../models/exercise.dart';
@@ -180,7 +182,9 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
         Text(t.alsoCalled(ex.aliases.join(', ')),
             style: AppTheme.f(13, weight: FontWeight.w500, color: gc.textSecondary, height: 1.35)),
       ],
-      const SizedBox(height: 18),
+      const SizedBox(height: 10),
+      _tagRow(context, gc, ex),
+      const SizedBox(height: 14),
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1049,6 +1053,52 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
         ),
       ),
     );
+  }
+
+  Widget _tagRow(BuildContext context, GymColors gc, Exercise ex) {
+    final own = ExerciseTags.instance.userTags(ex.id);
+    final builtIn = [for (final b in ExerciseTags.instance.builtIn(ex)) if (!own.contains(b)) b];
+    Widget chip(String label, {required bool mine}) => Semantics(
+          button: mine,
+          label: mine ? '$label, tap to remove' : label,
+          child: GestureDetector(
+            onTap: mine ? () => fit.setExerciseTags(ex.id, [for (final x in own) if (x != label) x]) : null,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: mine ? gc.accent.withValues(alpha: 0.16) : gc.bgRaised2,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: mine ? gc.accent.withValues(alpha: 0.5) : gc.border),
+              ),
+              child: Text('#$label',
+                  style: AppTheme.f(12, weight: FontWeight.w600, color: mine ? gc.accent : gc.textSecondary)),
+            ),
+          ),
+        );
+    return Wrap(spacing: 6, runSpacing: 6, children: [
+      for (final x in own) chip(x, mine: true),
+      for (final x in builtIn) chip(x, mine: false),
+      Semantics(
+        button: true,
+        label: ForkStrings.tagAddTitle,
+        child: GestureDetector(
+          onTap: () async {
+            final raw = await askText(context,
+                title: ForkStrings.tagAddTitle, hint: ForkStrings.tagAddHint, allowEmpty: true);
+            if (raw == null) return;
+            fit.setExerciseTags(ex.id, [...own, ...ExerciseTags.parse(raw)]);
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: gc.border),
+            ),
+            child: Text(ForkStrings.tagAdd, style: AppTheme.f(12, weight: FontWeight.w600, color: gc.textSecondary)),
+          ),
+        ),
+      ),
+    ]);
   }
 
   Widget _meta(GymColors gc, String label, String value, {VoidCallback? onTap}) {
