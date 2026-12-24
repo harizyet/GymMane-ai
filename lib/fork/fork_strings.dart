@@ -25,6 +25,11 @@ class ForkStrings {
   static String recoveryDownload(String when) => _es ? 'Descargar copia de $when' : 'Download copy from $when';
 
   static String get aiCreate => _es ? 'Crear con IA' : 'Create with AI';
+  static String get aiSuggestion => _es ? 'Sugerencia de IA' : 'AI Suggestion';
+  static String get aiSuggestionHint => _es ? 'Un entrenamiento para hoy con tu equipo' : 'A workout for today with your equipment';
+  static String get aiStart => _es ? 'Empezar entrenamiento' : 'Start workout';
+  static String get aiSuggestionGroup => _es ? 'Sugerencias de IA' : 'AI suggestions';
+  static String get aiSuggestionSaved => _es ? 'Se guarda en la carpeta «Sugerencias de IA» para repetirlo.' : 'Saved in the "AI suggestions" folder so you can repeat it.';
   static String get aiMinutes => _es ? 'Minutos por sesión' : 'Minutes per session';
   static String get aiSessions => _es ? 'Sesiones' : 'Sessions';
   static String get aiNoAnchors => _es ? 'Sin anclajes' : 'No anchors';

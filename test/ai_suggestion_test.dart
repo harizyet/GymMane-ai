@@ -1,0 +1,111 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gymmane/fork/ai_suggestion_sheet.dart';
+import 'package:gymmane/fork/fork_strings.dart';
+import 'package:gymmane/fork/planner_client.dart';
+import 'package:gymmane/l10n/l10n.dart';
+import 'package:gymmane/screens/start_sheet.dart';
+import 'package:gymmane/services/local_store.dart';
+import 'package:gymmane/services/server/transport.dart';
+import 'package:gymmane/state/fit_state.dart';
+import 'package:gymmane/theme/app_theme.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Reply _json(Object o) => Reply(200, Uint8List.fromList(utf8.encode(jsonEncode(o))), const {});
+
+PlannerClient _fake({bool acceptFails = false}) => PlannerClient(send: (m, p, {body, headers = const {}}) async {
+      if (p.endsWith('/accept')) {
+        if (acceptFails) return const Reply.failed();
+        return _json({'plan': {'routines': [{'name': 'Day 1', 'exercises': [
+          {'name': 'Push-up', 'sets': [{'reps': 10}, {'reps': 10}]},
+          {'name': 'Plank', 'sets': [{'sec': 30}]},
+        ]}]}});
+      }
+      return _json({'id': 'd1', 'state': 'ready', 'violations': [], 'preview': {'days': [
+        {'name': 'Day 1', 'estimate': {'total_s': 900}, 'exercises': [
+          {'name': 'Push-up', 'sets': [{'reps': 10}, {'reps': 10}]},
+          {'name': 'Plank', 'sets': [{'sec': 30}]},
+        ]}]}});
+    });
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    await Store.instance.init();
+    fit.resetAllData();
+    fit.onboarded = true;
+    setAppLanguage('en');
+  });
+
+  Future<void> host(WidgetTester tester, Widget Function(BuildContext) open) async {
+    await tester.binding.setSurfaceSize(const Size(400, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.dark,
+      home: Scaffold(body: Builder(builder: open)),
+    ));
+  }
+
+  testWidgets('Start a workout offers AI Suggestion, but not when logging a past day', (tester) async {
+    late BuildContext ctx;
+    await host(tester, (c) {
+      ctx = c;
+      return const SizedBox();
+    });
+    showStartSheet(ctx);
+    await tester.pumpAndSettle();
+    expect(find.text(ForkStrings.aiSuggestion), findsOneWidget);
+    Navigator.of(ctx).pop();
+    await tester.pumpAndSettle();
+    showStartSheet(ctx, day: DateTime(2026, 1, 2));
+    await tester.pumpAndSettle();
+    expect(find.text(ForkStrings.aiSuggestion), findsNothing);
+  });
+
+  testWidgets('generate, then start: a routine is saved in the AI folder and the session runs', (tester) async {
+    late BuildContext ctx;
+    await host(tester, (c) {
+      ctx = c;
+      return const SizedBox();
+    });
+    showAiSuggestionSheet(ctx, client: _fake());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(ForkStrings.aiGenerate));
+    await tester.pumpAndSettle();
+    expect(find.text('• Push-up 2×10'), findsOneWidget);
+    await tester.tap(find.text(ForkStrings.aiStart));
+    await tester.pumpAndSettle();
+    final made = fit.routinesInGroup(ForkStrings.aiSuggestionGroup);
+    expect(made.length, 1);
+    expect(fit.session, isNotNull);
+    expect(fit.session!.routineId, made.single.id);
+    expect(fit.session!.exercises.map((e) => e.name), containsAll(['Push-up', 'Plank']));
+    expect(fit.weeklyPlan.values, isEmpty, reason: 'nothing is scheduled');
+    expect(fit.routines.length, 1, reason: 'exactly one routine written');
+    fit.resetAllData(); // stops the session timer
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('a failed accept starts nothing and writes nothing', (tester) async {
+    late BuildContext ctx;
+    await host(tester, (c) {
+      ctx = c;
+      return const SizedBox();
+    });
+    showAiSuggestionSheet(ctx, client: _fake(acceptFails: true));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(ForkStrings.aiGenerate));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(ForkStrings.aiStart));
+    await tester.pumpAndSettle();
+    expect(fit.session, isNull);
+    expect(fit.routines, isEmpty);
+    expect(find.text(ForkStrings.aiUnavailable), findsOneWidget);
+  });
+}

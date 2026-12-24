@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
+import '../fork/ai_suggestion_sheet.dart';
+import '../fork/fork_strings.dart';
 import '../l10n/l10n.dart';
 import '../models/workout.dart';
 import '../state/fit_state.dart';
@@ -26,6 +28,7 @@ class StartSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gc = context.gc;
+    final navContext = Navigator.of(context).context; // outlives this sheet
     final planned = fit.routinesOn(day ?? todayDate()).where((r) => r.exerciseIds.isNotEmpty).toList();
     final others = [
       for (final group in fit.routineGroups) ...fit.routinesInGroup(group),
@@ -74,6 +77,11 @@ class StartSheet extends StatelessWidget {
                   const SizedBox(height: 8),
                   _option(context, gc, PhosphorIconsRegular.person, t.chooseFocusOption,
                       () => fit.startWorkout(null, day)),
+                  if (day == null) ...[
+                    const SizedBox(height: 8),
+                    _option(context, gc, PhosphorIconsRegular.sparkle, ForkStrings.aiSuggestion,
+                        () => showAiSuggestionSheet(navContext)),
+                  ],
                 ],
               ),
             ),
