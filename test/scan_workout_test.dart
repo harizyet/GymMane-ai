@@ -69,7 +69,7 @@ void main() {
     expect(bike.loggingNote, contains('Prescribed: 20 cal (White; written 40/30/20)'));
     final press = plan.items[5];
     expect([for (final s in press.plan) s.reps], [24, 24, 24]);
-    expect(press.id, isNull);
+    expect(press.id, 'revl-db-push-press', reason: 'the REVL catalogue resolves DB Push Press');
     expect(plan.items.first.loggingNote, contains('Programme notes:'));
     expect(plan.items.first.loggingNote, contains('Erg Pacing'));
   });
@@ -191,7 +191,7 @@ void main() {
   });
 
   test('an exercise that is not in the library is created with the details chosen in review, once', () {
-    ScanItem find(ScanProgramme p) => [for (final s in p.sections) ...s.items].firstWhere((i) => i.name == 'DBall GTOS');
+    ScanItem find(ScanProgramme p) => [for (final s in p.sections) ...s.items].firstWhere((i) => i.name.contains('Buster'));
     final p = programme('xmas');
     final it = find(p);
     expect(it.isNew, isTrue);
@@ -200,14 +200,14 @@ void main() {
     it.equipment = 'Other';
     it.mode = 'reps';
     fit.applyPlan([p.toPlan(name: 'Class A', group: 'Class programmes')], copies: true);
-    final made = fit.customExercises.where((e) => e.name == 'DBall GTOS').toList();
+    final made = fit.customExercises.where((e) => e.name.contains('Buster')).toList();
     expect(made.length, 1);
     expect(made.single.primary, 'shoulders');
     expect(made.single.equipment, 'Other');
     // next week's class has the same exercise: it is found, not created again
     fit.applyPlan([programme('xmas').toPlan(name: 'Class B', group: 'Class programmes')], copies: true);
-    expect(fit.customExercises.where((e) => e.name == 'DBall GTOS').length, 1);
-    expect(fit.isCustom(fit.matchExerciseByName('DBall GTOS')!.id), isTrue);
+    expect(fit.customExercises.where((e) => e.name.contains('Buster')).length, 1);
+    expect(fit.isCustom(fit.matchExerciseByName(it.name)!.id), isTrue);
     fit.resetAllData();
   });
 

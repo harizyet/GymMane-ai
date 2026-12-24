@@ -214,7 +214,7 @@ class _OwnGymDemoState extends State<OwnGymDemo> {
     if (!widget.controls || _pb == null) return frame;
     return Stack(children: [
       frame,
-      Positioned(left: 8, bottom: 8, child: _Controls(pb: _pb!)),
+      Positioned(left: 8, bottom: 8, child: DemoControls(pb: _pb!)),
       Positioned(
         left: 10,
         top: 8,
@@ -225,9 +225,10 @@ class _OwnGymDemoState extends State<OwnGymDemo> {
   }
 }
 
-class _Controls extends StatelessWidget {
-  const _Controls({required this.pb});
+class DemoControls extends StatelessWidget {
+  const DemoControls({super.key, required this.pb, this.figureToggle = true});
   final DemoPlayback pb;
+  final bool figureToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -266,7 +267,8 @@ class _Controls extends StatelessWidget {
           ),
         ),
       ),
-      ValueListenableBuilder<String>(
+      if (figureToggle)
+        ValueListenableBuilder<String>(
         valueListenable: OwnGym.instance.figure,
         builder: (_, f, _) => Semantics(
           button: true,

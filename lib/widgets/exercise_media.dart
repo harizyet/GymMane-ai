@@ -11,6 +11,7 @@ import '../state/fit_state.dart';
 import '../theme/app_colors.dart';
 import '../fork/owngym.dart';
 import '../fork/owngym_player.dart';
+import '../fork/revl_demos.dart';
 import 'exercise_art.dart';
 import 'file_thumb.dart';
 import 'shimmer.dart';
@@ -41,9 +42,13 @@ class ExerciseMedia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     OwnGym.instance.ensureLoaded();
+    RevlDemos.instance.ensureLoaded();
     return ValueListenableBuilder<int>(
       valueListenable: OwnGym.instance.revision,
-      builder: (_, _, _) => _content(context),
+      builder: (_, _, _) => ValueListenableBuilder<int>(
+        valueListenable: RevlDemos.instance.revision,
+        builder: (_, _, _) => _content(context),
+      ),
     );
   }
 
@@ -63,6 +68,17 @@ class ExerciseMedia extends StatelessWidget {
       // and any failure falls back to GymMane's own artwork.
       if (OwnGym.instance.has(ex.id)) {
         return OwnGymDemo(
+            id: ex.id,
+            height: height,
+            radius: radius,
+            live: live,
+            bordered: bordered,
+            controls: controls,
+            fallback: art);
+      }
+      // REVL class movements: illustrated phases from the owner's own set.
+      if (RevlDemos.instance.has(ex.id)) {
+        return RevlDemo(
             id: ex.id,
             height: height,
             radius: radius,
