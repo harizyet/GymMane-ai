@@ -7,6 +7,7 @@ import 'package:gymmane/fork/ai_suggestion_sheet.dart';
 import 'package:gymmane/fork/fork_strings.dart';
 import 'package:gymmane/fork/planner_client.dart';
 import 'package:gymmane/l10n/l10n.dart';
+import 'package:gymmane/models/place.dart';
 import 'package:gymmane/screens/start_sheet.dart';
 import 'package:gymmane/services/local_store.dart';
 import 'package:gymmane/services/server/transport.dart';
@@ -16,7 +17,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 Reply _json(Object o) => Reply(200, Uint8List.fromList(utf8.encode(jsonEncode(o))), const {});
 
+List<dynamic> sentInventory = [];
+
 PlannerClient _fake({bool acceptFails = false}) => PlannerClient(send: (m, p, {body, headers = const {}}) async {
+      if (body != null && p.endsWith('/drafts')) sentInventory = jsonDecode(utf8.decode(body))['constraints']['inventory'] as List;
       if (p.endsWith('/accept')) {
         if (acceptFails) return const Reply.failed();
         return _json({'plan': {'routines': [{'name': 'Day 1', 'exercises': [
@@ -107,5 +111,32 @@ void main() {
     expect(fit.session, isNull);
     expect(fit.routines, isEmpty);
     expect(find.text(ForkStrings.aiUnavailable), findsOneWidget);
+  });
+
+  testWidgets('you choose where you are; it is used for the request and the app place is untouched', (tester) async {
+    fit.places.addAll([
+      GymPlace(id: 'h', name: 'Home', equipment: {'Bodyweight', 'Band'}),
+      GymPlace(id: 'g', name: 'Big Gym', equipment: {'Bodyweight', 'Barbell', 'Cable'}),
+    ]);
+    fit.setActivePlace('h');
+    late BuildContext ctx;
+    await host(tester, (c) {
+      ctx = c;
+      return const SizedBox();
+    });
+    showAiSuggestionSheet(ctx, client: _fake());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Big Gym'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(ForkStrings.aiGenerate));
+    await tester.pumpAndSettle();
+    expect(sentInventory.map((e) => e['equipment']).toSet(), {'Barbell', 'Cable'});
+    await tester.tap(find.text(ForkStrings.aiBodyweightOnly));
+    await tester.pumpAndSettle();
+    expect(find.text(ForkStrings.aiStart), findsNothing, reason: 'changing place clears the old draft');
+    await tester.tap(find.text(ForkStrings.aiGenerate));
+    await tester.pumpAndSettle();
+    expect(sentInventory, isEmpty);
+    expect(fit.activePlace?.id, 'h');
   });
 }

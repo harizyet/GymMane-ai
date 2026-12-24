@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
+import '../models/place.dart';
 import '../services/plan_share.dart';
 import '../state/fit_state.dart';
 import '../theme/app_colors.dart';
@@ -33,6 +34,7 @@ class _AiSuggestionSheetState extends State<AiSuggestionSheet> {
   bool _noAnchors = false;
   bool _noOverhead = false;
   bool _busy = false;
+  late GymPlace? _place = fit.activePlace; // chosen here; the app's active place is left alone
   PlannerDraft? _draft;
   String? _error;
 
@@ -45,7 +47,7 @@ class _AiSuggestionSheetState extends State<AiSuggestionSheet> {
     final d = await _client.generate(
       minutes: _minutes,
       sessions: 1,
-      place: fit.activePlace,
+      place: _place,
       noAnchors: _noAnchors,
       noOverhead: _noOverhead,
     );
@@ -118,8 +120,22 @@ class _AiSuggestionSheetState extends State<AiSuggestionSheet> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           SheetTitle(ForkStrings.aiSuggestion, subtitle: ForkStrings.aiSuggestionHint),
           const SizedBox(height: 14),
-          Text(ForkStrings.aiPlace(fit.activePlace?.name), style: TextStyle(color: gc.textSecondary, fontSize: 13)),
-          const SizedBox(height: 10),
+          Text(ForkStrings.aiWhereAmI, style: TextStyle(color: gc.textSecondary, fontSize: 13)),
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final p in fit.places)
+              toggle(p.name, _place?.id == p.id, () => setState(() {
+                    _place = p;
+                    _draft = null;
+                    _error = null;
+                  })),
+            toggle(ForkStrings.aiBodyweightOnly, _place == null, () => setState(() {
+                  _place = null;
+                  _draft = null;
+                  _error = null;
+                })),
+          ]),
+          const SizedBox(height: 14),
           Row(children: [
             Expanded(child: Text(ForkStrings.aiMinutes, style: TextStyle(color: gc.text, fontSize: 14))),
             IconButton(
