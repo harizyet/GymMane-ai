@@ -823,6 +823,17 @@ const kGearOverride = <String, String>{
   'revl-dead-ball-shoulder-lunge': 'Slam Ball',
   'hyrox-sandbag-lunge': 'Sandbag',
   'turf-sandbag-to-shoulder': 'Sandbag',
+  'revl-box-step-over': 'Plyo Box',
+  'revl-box-jump-over': 'Plyo Box',
+  'og-box-jump': 'Plyo Box',
+  'revl-ttb': 'Pull-up Bar',
+  'revl-toes-to-hips': 'Pull-up Bar',
+  'revl-strict-ttb': 'Pull-up Bar',
+  'revl-kip-swing': 'Pull-up Bar',
+  'revl-burpee-pull-up': 'Pull-up Bar',
+  'revl-burpee-bar-touch': 'Pull-up Bar',
+  'revl-burpee-plate': 'Plate',
+  'turf-oh-plate-lunge': 'Plate',
 };
 
 Exercise _withGear(Exercise e) {

@@ -8250,6 +8250,9 @@ const List<String> kEquipment = [
   'Wall Ball',
   'Slam Ball',
   'Sandbag',
+  'Plyo Box',
+  'Pull-up Bar',
+  'Plate',
   'Other',
 ];
 
